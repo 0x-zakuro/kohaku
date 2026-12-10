@@ -123,7 +123,7 @@ sudo pacman -Syu --needed --noconfirm \
   "$UCODE" \
   adw-gtk-theme base-devel bluez-utils brightnessctl cliphist ffmpeg foot grim gvfs gvfs-mtp \
   libnotify libva-mesa-driver loupe mesa mpv neovim networkmanager obsidian \
-  power-profiles-daemon psmisc python slurp starship udisks2 vulkan-radeon \
+  power-profiles-daemon psmisc python slurp starship udisks2 umbriel vulkan-radeon \
   wf-recorder wl-clipboard wlsunset zed zsh zsh-autosuggestions zsh-syntax-highlighting
 ok "pacman packages installed"
 
@@ -148,7 +148,7 @@ fi
 step 5 "AUR packages"
 yay -S --needed --noconfirm \
   activate-linux deckcraft-bin gridcraft-bin helium-browser-bin localsend-bin \
-  luciole-git mpv-uosc qt6ct-kde quickshell-git rayburst-bin umbriel-git wordcraft-bin
+  luciole-git mpv-uosc qt6ct-kde quickshell-git rayburst-bin wordcraft-bin
 ok "AUR packages installed"
 
 # ─────────────────────────────────────────────────────────────
