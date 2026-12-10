@@ -1,0 +1,6 @@
+[terminal]
+vt = 1
+
+[default_session]
+command = "start-umbriel"
+user = "__USER__"

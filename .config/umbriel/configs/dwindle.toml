@@ -10,8 +10,8 @@
 [general]
 # Runs once at session start, in order: shell, then lock after 1s, then activate-linux
 autostart = [
-    "noctalia",
-    "sh -c 'sleep 2.5 && noctalia msg session lock'",
+    "quickshell",
+    "sh -c 'sleep 2 && qs ipc call lock lock'",
     "activate-linux",
 ]
 xwayland = false                  # Xwayland support; needs xwayland-satellite. Restart to apply
@@ -27,7 +27,7 @@ honor_restored_maximize = false   # Restore saved maximized state on session res
 files = []                        # Always-loaded config fragments
 
 [include.optional]
-files = ["noctalia.toml"]         # Loaded only if present
+files = []                        # Loaded only if present
 
 
 # -----------------------------------------------------------------------------
@@ -105,7 +105,7 @@ follows_mouse = "always"          # Focus the window under the pointer
 [keybinds]
 
 # Mod alone opens the launcher
-"Mod" = "spawn noctalia msg panel-toggle launcher"
+"Mod" = "spawn qs ipc call island launcher"
 
 # Top row: window management
 "Mod+Q" = "window-close"
@@ -120,19 +120,16 @@ follows_mouse = "always"          # Focus the window under the pointer
 "Mod+F" = "spawn luciole"
 
 # Bottom row: scripts and wallpaper
-"Mod+Z" = "spawn foot -e $HOME/.config/scripts/noctalia-switcher.sh"
 "Mod+X" = "spawn foot -e $HOME/.config/scripts/umbriel-switcher.sh"
-"Mod+C"       = { action = "spawn noctalia msg wallpaper-random" }
-"Mod+Shift+C" = { action = "spawn noctalia msg panel-toggle wallpaper" }
 
 # Special keys: cheatsheet, session, overview, screenshots, lock
 "Mod+Return"  = "cheatsheet-toggle"
 "Mod+Escape"  = "session-quit"
 "Mod+O"       = { action = "overview-toggle", repeat = false }
-"Mod+P"       = { action = "spawn noctalia msg screenshot-fullscreen" }
-"Mod+L"       = "spawn noctalia msg panel-toggle session"
-"Mod+Shift+P" = { action = "spawn noctalia msg screenshot-region" }
-"Mod+Shift+L" = { action = "spawn noctalia msg session lock" }
+"Mod+P"       = { action = "spawn qs ipc call island shotFull" }
+"Mod+L"       = "spawn qs ipc call island quick"
+"Mod+Shift+P" = { action = "spawn qs ipc call island shotArea" }
+"Mod+Shift+L" = { action = "spawn qs ipc call lock lock" }
 
 # Focus movement
 "Mod+Left"  = "window-focus-left"
@@ -180,8 +177,8 @@ follows_mouse = "always"          # Focus the window under the pointer
 "XF86AudioRaiseVolume"  = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"
 "XF86AudioLowerVolume"  = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
 "XF86AudioMute"         = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down 10", allow_when_locked = true }
-"XF86MonBrightnessUp"   = { action = "spawn noctalia msg brightness-up 10", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn qs ipc call island brightnessDown", allow_when_locked = true }
+"XF86MonBrightnessUp"   = { action = "spawn qs ipc call island brightnessUp", allow_when_locked = true }
 "Mod+WheelDown" = "window-focus-left"
 "Mod+WheelUp"   = "window-focus-right"
 
@@ -252,7 +249,7 @@ opacity = 0.85
 # Blurs Noctalia shell surfaces. List live namespaces with `umbriel layers`.
 # -----------------------------------------------------------------------------
 [[layer_rule]]
-match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"
+match.namespace = "^island$"
 blur = true
 blur_ignore_alpha = 0.5           # Blur only pixels with alpha at or above this value (0.0-1.0)
 blur_popups = true                # Also blur behind popups from this surface
