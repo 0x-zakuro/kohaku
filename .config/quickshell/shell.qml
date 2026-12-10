@@ -27,6 +27,7 @@ Scope {
     ShellTheme {
         id: theme
         paletteName: store.adapter.palette
+        lightMode: store.adapter.lightMode
         roundingName: store.adapter.rounding
         innerRoundingName: store.adapter.innerRounding
         typeName: store.adapter.type
@@ -111,7 +112,8 @@ Scope {
             if (error === FileViewError.FileNotFound) writeAdapter()
         }
         adapter: JsonAdapter {
-            property string palette: "Midnight"
+            property string palette: "OLED Mint"
+            property bool lightMode: false
             property string wallpaper: ""
             property string wallDir: ""     // empty = ~/.config/quickshell/wallpaper
             property int wallEvery: 0       // minutes between random wallpapers, 0 = off
@@ -164,6 +166,11 @@ Scope {
         var steps = [0, 5, 10, 15, 30, 60]
         store.adapter.wallEvery = steps[(steps.indexOf(store.adapter.wallEvery) + 1) % steps.length]
         if (store.adapter.wallEvery > 0) wallTimer.restart()
+    }
+
+    function toggleDarkLight() {
+        store.adapter.lightMode = !store.adapter.lightMode
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", store.adapter.lightMode ? "prefer-light" : "prefer-dark"])
     }
 
     // === Background & System Layers ===
@@ -292,6 +299,7 @@ Scope {
         property bool recording: false
         property bool camInUse: false
         property bool micInUse: false
+        readonly property bool micActive: micInUse && !(Pipewire.defaultAudioSource && Pipewire.defaultAudioSource.audio && Pipewire.defaultAudioSource.audio.muted)
         property bool locInUse: false
         property bool screenInUse: false
         property int recSec: 0
@@ -432,7 +440,7 @@ Scope {
             cH
         )
         property int curW: expanded ? eW : (showOsd ? Math.max(lockOsd ? 190 : 270, cW) : (showToast ? Math.max(500, cW) : (showMedia ? Math.max(380, cW) : cW)))
-        property int curH: expanded ? eH : (showOsd ? cH + (theme.horiz ? 10 : 0) : (showToast ? Math.max(64, cH) : (showMedia ? Math.max(64, cH) : cH + ((theme.horiz && !theme.isBar && (camInUse || micInUse || locInUse || screenInUse || recording)) ? 12 : 0))))
+        property int curH: expanded ? eH : (showOsd ? cH + (theme.horiz ? 10 : 0) : (showToast ? Math.max(64, cH) : (showMedia ? Math.max(64, cH) : cH + ((theme.horiz && !theme.isBar && (camInUse || micActive || locInUse || screenInUse || recording)) ? 12 : 0))))
         property int tuck: theme.isFlat ? 2 : 0
         property int curGap: ((showMedia || showToast) && !theme.isFlat) ? 4 : theme.gap
 
@@ -711,7 +719,6 @@ Scope {
             else if (isShelf) stepTo("notes")
             else if (isApp) stepApp(d)
             else if (isLauncher || isNotif) stepTab(d)
-            else if (page === "main" && items.length > 0) selected = (selected + d + items.length) % items.length
         }
         function stepTo(pg) {
             if (page === pg) return
@@ -1599,7 +1606,7 @@ Scope {
                 else if (win.isCapture) {
                     if (win.capTab === 0) win.stepStill(-1)
                     else win.capRecIdx = win.capRecIdx === 0 ? 1 : 0
-                } else if (win.items.length > 0) win.selected = (win.selected + win.items.length - 1) % win.items.length
+                } else if (win.page !== "main" && win.items.length > 0) win.selected = (win.selected + win.items.length - 1) % win.items.length
             }
             Keys.onDownPressed: {
                 if (win.isPreview) win.move(win.selected + win.pvCols < win.items.length ? win.pvCols : 0)
@@ -1607,7 +1614,7 @@ Scope {
                 else if (win.isCapture) {
                     if (win.capTab === 0) win.stepStill(1)
                     else win.capRecIdx = win.capRecIdx === 0 ? 1 : 0
-                } else if (win.items.length > 0) win.selected = (win.selected + 1) % win.items.length
+                } else if (win.page !== "main" && win.items.length > 0) win.selected = (win.selected + 1) % win.items.length
             }
             Keys.onReturnPressed: {
                 if (win.isSystem) win.sysToggle(win.sysIdx)
@@ -1638,10 +1645,12 @@ Scope {
             Keys.onLeftPressed: {
                 if (win.isMedia) win.mediaCmd(["previous"])
                 else if (win.isCarousel || win.isPreview) win.move(-1)
+                else if (win.page === "main" && win.items.length > 0) win.selected = (win.selected + win.items.length - 1) % win.items.length
             }
             Keys.onRightPressed: {
                 if (win.isMedia) win.mediaCmd(["next"])
                 else if (win.isCarousel || win.isPreview) win.move(1)
+                else if (win.page === "main" && win.items.length > 0) win.selected = (win.selected + 1) % win.items.length
             }
             Keys.onTabPressed: win.tabSwitch(1)
             Keys.onBacktabPressed: win.tabSwitch(-1)
@@ -1733,7 +1742,7 @@ Scope {
                 showOsd: win.showOsd
                 showMedia: win.showMedia
                 camInUse: win.camInUse
-                micInUse: win.micInUse
+                micInUse: win.micActive
                 locInUse: win.locInUse
                 screenInUse: win.screenInUse
                 recording: win.recording
@@ -2093,6 +2102,7 @@ Scope {
                 onMoveSelection: function(s) { win.move(s) }
                 onTabSwitch: function(d) { win.tabSwitch(d) }
                 onCycleWallTimer: root.cycleWallTimer()
+                onToggleDarkLight: root.toggleDarkLight()
                 onActivateSelected: win.activate(win.selected)
                 onBackRequested: win.goBack()
             }

@@ -115,15 +115,17 @@ ok "font cache refreshed"
 
 # ─────────────────────────────────────────────────────────────
 step 3 "Official packages"
-UCODE="amd-ucode"
-grep -q GenuineIntel /proc/cpuinfo && UCODE="intel-ucode"
-info "microcode: $UCODE"
+# Already provided by archinstall (skipped from download):
+#   amd-ucode (or intel-ucode), base, bluez, bluez-utils, btrfs-progs,
+#   efibootmgr, gst-plugin-pipewire, libpulse, linux, linux-firmware,
+#   mkinitcpio, networkmanager, pipewire, pipewire-alsa, pipewire-jack,
+#   pipewire-pulse, power-profiles-daemon, snapper, sof-firmware, sudo,
+#   wireplumber, wpa_supplicant, zram-generator
 
 sudo pacman -Syu --needed --noconfirm \
-  "$UCODE" \
-  adw-gtk-theme base-devel bluez-utils brightnessctl cliphist ffmpeg foot grim gvfs gvfs-mtp \
-  libnotify libva-mesa-driver loupe mesa mpv neovim networkmanager obsidian \
-  power-profiles-daemon psmisc python slurp starship udisks2 umbriel vulkan-radeon \
+  adw-gtk-theme base-devel brightnessctl cliphist ffmpeg grim gvfs gvfs-mtp \
+  kitty libnotify libva-mesa-driver loupe luciole mesa mpv neovim obsidian \
+  psmisc python quickshell slurp starship udisks2 umbriel vulkan-radeon \
   wf-recorder wl-clipboard wlsunset zed zsh zsh-autosuggestions zsh-syntax-highlighting
 ok "pacman packages installed"
 
@@ -148,7 +150,7 @@ fi
 step 5 "AUR packages"
 yay -S --needed --noconfirm \
   activate-linux deckcraft-bin gridcraft-bin helium-browser-bin localsend-bin \
-  luciole-git mpv-uosc qt6ct-kde quickshell-git rayburst-bin wordcraft-bin
+  mpv-uosc rayburst-bin wordcraft-bin
 ok "AUR packages installed"
 
 # ─────────────────────────────────────────────────────────────

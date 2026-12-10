@@ -8,19 +8,16 @@ QtObject {
     readonly property color ok: "#5ee6a0"
 
     readonly property var palettes: [
-        { name: "OLED Black",   bg: "#000000", fg: "#f5f5f7", accent: "#ffffff", accent2: "#a1a1aa", hover: "#161616" },
-        { name: "OLED Blue",    bg: "#000000", fg: "#f2f5ff", accent: "#3b82f6", accent2: "#22d3ee", hover: "#101828" },
-        { name: "OLED Violet",  bg: "#000000", fg: "#f5f3ff", accent: "#a855f7", accent2: "#ec4899", hover: "#1a1024" },
-        { name: "OLED Mint",    bg: "#000000", fg: "#f0fdf9", accent: "#34d399", accent2: "#2dd4bf", hover: "#0c1a16" },
-        { name: "Graphite",     bg: "#111113", fg: "#ededef", accent: "#e4e4e7", accent2: "#8b8b94", hover: "#222226" },
-        { name: "Carbon Ember", bg: "#0c0c0c", fg: "#f5f1ed", accent: "#ff7a45", accent2: "#ffb347", hover: "#1f1a17" },
-        { name: "Midnight",     bg: "#0a0a10", fg: "#e9eaf4", accent: "#8ab4ff", accent2: "#b794f6", hover: "#1c1c28" },
-        { name: "Mocha",        bg: "#1e1e2e", fg: "#cdd6f4", accent: "#cba6f7", accent2: "#f5c2e7", hover: "#313244" },
-        { name: "Rosé Pine",    bg: "#191724", fg: "#e0def4", accent: "#ebbcba", accent2: "#c4a7e7", hover: "#26233a" },
-        { name: "Tokyo Night",  bg: "#1a1b26", fg: "#c0caf5", accent: "#7aa2f7", accent2: "#bb9af7", hover: "#292e42" },
-        { name: "Forest",       bg: "#0e1a14", fg: "#d8f3dc", accent: "#74c69d", accent2: "#b7e4c7", hover: "#1f3a2c" },
-        { name: "Aurora",       bg: "#0b1220", fg: "#e6f1ff", accent: "#5eead4", accent2: "#818cf8", hover: "#17233a" },
-        { name: "Light",        bg: "#f4f4f8", fg: "#16161e", accent: "#4f6df5", accent2: "#8b5cf6", hover: "#e2e2eb" }
+        {
+            name: "OLED Mint",
+            bg: "#000000", fg: "#e6fff5", accent: "#3df5b0", accent2: "#22d3ee", hover: "#1c1c1c",
+            light: { name: "OLED Mint", bg: "#f4fffa", fg: "#0e1a15", accent: "#007a52", accent2: "#0e7490", hover: "#d2f0e2" }
+        },
+        {
+            name: "Carbon Blue",
+            bg: "#1d1b1d", fg: "#e1e2d5", accent: "#29a3d6", accent2: "#ffffff", hover: "#333333",
+            light: { name: "Carbon Blue", bg: "#ffffff", fg: "#1d1b1d", accent: "#29a3d6", accent2: "#2d2a2e", hover: "#e6e4e8" }
+        }
     ]
 
     readonly property var roundings: [
@@ -62,7 +59,8 @@ QtObject {
     readonly property var curveBounce:   [0.34, 1.56, 0.64, 1, 1, 1]
 
     // === Active Configuration Inputs ===
-    property string paletteName: "Midnight"
+    property string paletteName: "OLED Mint"
+    property bool lightMode: false
     property string roundingName: "Round"
     property string innerRoundingName: "Round"
     property string typeName: "Pill"
@@ -72,7 +70,8 @@ QtObject {
     property bool snap: false
 
     // === Derived Theme State ===
-    readonly property var pal: byName(palettes, paletteName)
+    readonly property var basePal: byName(palettes, paletteName)
+    readonly property var pal: (lightMode && basePal.light) ? basePal.light : basePal
     readonly property var rd: byName(roundings, roundingName)
     readonly property var ird: byName(roundings, innerRoundingName)
     readonly property var ty: byName(types, typeName)
