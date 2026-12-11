@@ -24,7 +24,7 @@ Item {
 
     anchors.centerIn: parent
     width: notifW - 32
-    height: expandedHeight - 28
+    height: expandedHeight - 32
     opacity: shown ? 1 : 0
     visible: opacity > 0
 

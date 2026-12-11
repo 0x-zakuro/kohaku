@@ -9,7 +9,7 @@ Column {
     required property string hotspotSsid
     required property string hotspotPass
 
-    property string hint: "Enter: next / save    Esc: cancel"
+    property string hint: ""
 
     // === Signals ===
     signal saveRequested(string ssid, string pass)
@@ -44,75 +44,127 @@ Column {
     }
 
     // === Child Items ===
-    Rectangle {
+    Row {
         width: parent.width
-        height: 34
-        radius: hsEdit.theme.cr(height)
-        color: hsEdit.theme.fgA(0.07)
-        border.width: 1
-        border.color: hsName.activeFocus ? hsEdit.theme.pal.accent : hsEdit.theme.fgA(0.12)
-        Behavior on border.color { ColorAnimation { duration: hsEdit.theme.tHover(); easing.type: Easing.OutCubic } }
+        height: 24
+        spacing: 8
 
-        TextInput {
-            id: hsName
-            anchors.fill: parent
-            anchors.leftMargin: 14
-            anchors.rightMargin: 14
-            verticalAlignment: TextInput.AlignVCenter
-            color: hsEdit.theme.pal.fg
-            font.pixelSize: 13
-            clip: true
-            onTextChanged: if (hsMsg.text !== hsEdit.hint) hsMsg.text = hsEdit.hint
-            Keys.onReturnPressed: hsPass.forceActiveFocus()
-            Keys.onEnterPressed: hsPass.forceActiveFocus()
-            Keys.onDownPressed: hsPass.forceActiveFocus()
-            Keys.onEscapePressed: hsEdit.cancelRequested()
+        ShellIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            size: 16
+            kind: "hotspot"
+            iconColor: hsEdit.theme.pal.accent
         }
 
         Text {
-            anchors.fill: parent
-            anchors.leftMargin: 14
-            verticalAlignment: Text.AlignVCenter
-            text: "Hotspot name"
-            color: hsEdit.theme.fgA(0.45)
-            font.pixelSize: 13
-            visible: hsName.text === ""
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Hotspot"
+            color: hsEdit.theme.pal.fg
+            font.pixelSize: 14
+            font.weight: Font.Bold
+            elide: Text.ElideRight
         }
     }
 
-    Rectangle {
+    Row {
         width: parent.width
         height: 34
-        radius: hsEdit.theme.cr(height)
-        color: hsEdit.theme.fgA(0.07)
-        border.width: 1
-        border.color: hsPass.activeFocus ? hsEdit.theme.pal.accent : hsEdit.theme.fgA(0.12)
-        Behavior on border.color { ColorAnimation { duration: hsEdit.theme.tHover(); easing.type: Easing.OutCubic } }
-
-        TextInput {
-            id: hsPass
-            anchors.fill: parent
-            anchors.leftMargin: 14
-            anchors.rightMargin: 14
-            verticalAlignment: TextInput.AlignVCenter
-            color: hsEdit.theme.pal.fg
-            font.pixelSize: 13
-            clip: true
-            onTextChanged: if (hsMsg.text !== hsEdit.hint) hsMsg.text = hsEdit.hint
-            Keys.onReturnPressed: hsEdit.save()
-            Keys.onEnterPressed: hsEdit.save()
-            Keys.onUpPressed: hsName.forceActiveFocus()
-            Keys.onEscapePressed: hsEdit.cancelRequested()
-        }
+        spacing: 10
 
         Text {
-            anchors.fill: parent
-            anchors.leftMargin: 14
-            verticalAlignment: Text.AlignVCenter
-            text: "Password (8 or more characters)"
-            color: hsEdit.theme.fgA(0.45)
+            width: 64
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Name"
+            color: hsEdit.theme.fgA(0.7)
             font.pixelSize: 13
-            visible: hsPass.text === ""
+            font.weight: Font.DemiBold
+        }
+
+        Rectangle {
+            width: parent.width - 74
+            height: 34
+            radius: hsEdit.theme.cr(height)
+            color: hsEdit.theme.fgA(0.07)
+            border.width: 1
+            border.color: hsName.activeFocus ? hsEdit.theme.pal.accent : hsEdit.theme.fgA(0.12)
+            Behavior on border.color { ColorAnimation { duration: hsEdit.theme.tHover(); easing.type: Easing.OutCubic } }
+
+            TextInput {
+                id: hsName
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 14
+                verticalAlignment: TextInput.AlignVCenter
+                color: hsEdit.theme.pal.fg
+                font.pixelSize: 13
+                clip: true
+                onTextChanged: if (hsMsg.text !== hsEdit.hint) hsMsg.text = hsEdit.hint
+                Keys.onReturnPressed: hsPass.forceActiveFocus()
+                Keys.onEnterPressed: hsPass.forceActiveFocus()
+                Keys.onDownPressed: hsPass.forceActiveFocus()
+                Keys.onEscapePressed: hsEdit.cancelRequested()
+            }
+
+            Text {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                verticalAlignment: Text.AlignVCenter
+                text: "Hotspot name"
+                color: hsEdit.theme.fgA(0.45)
+                font.pixelSize: 13
+                visible: hsName.text === ""
+            }
+        }
+    }
+
+    Row {
+        width: parent.width
+        height: 34
+        spacing: 10
+
+        Text {
+            width: 64
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Password"
+            color: hsEdit.theme.fgA(0.7)
+            font.pixelSize: 13
+            font.weight: Font.DemiBold
+        }
+
+        Rectangle {
+            width: parent.width - 74
+            height: 34
+            radius: hsEdit.theme.cr(height)
+            color: hsEdit.theme.fgA(0.07)
+            border.width: 1
+            border.color: hsPass.activeFocus ? hsEdit.theme.pal.accent : hsEdit.theme.fgA(0.12)
+            Behavior on border.color { ColorAnimation { duration: hsEdit.theme.tHover(); easing.type: Easing.OutCubic } }
+
+            TextInput {
+                id: hsPass
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                anchors.rightMargin: 14
+                verticalAlignment: TextInput.AlignVCenter
+                color: hsEdit.theme.pal.fg
+                font.pixelSize: 13
+                clip: true
+                onTextChanged: if (hsMsg.text !== hsEdit.hint) hsMsg.text = hsEdit.hint
+                Keys.onReturnPressed: hsEdit.save()
+                Keys.onEnterPressed: hsEdit.save()
+                Keys.onUpPressed: hsName.forceActiveFocus()
+                Keys.onEscapePressed: hsEdit.cancelRequested()
+            }
+
+            Text {
+                anchors.fill: parent
+                anchors.leftMargin: 14
+                verticalAlignment: Text.AlignVCenter
+                text: "Password (8 or more characters)"
+                color: hsEdit.theme.fgA(0.45)
+                font.pixelSize: 13
+                visible: hsPass.text === ""
+            }
         }
     }
 
@@ -124,5 +176,6 @@ Column {
         color: hsEdit.theme.fgA(0.55)
         font.pixelSize: 11
         text: hsEdit.hint
+        visible: hsMsg.text !== ""
     }
 }

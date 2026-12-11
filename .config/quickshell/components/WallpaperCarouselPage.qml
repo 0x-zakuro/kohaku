@@ -51,7 +51,7 @@ Item {
         orientation: ListView.Horizontal
         interactive: false
         spacing: 10
-        model: wallCar.page === "wallpaper" ? wallCar.filteredWalls : []
+        model: (wallCar.page === "wallpaper" || wallCar.page === "avatar") ? wallCar.filteredWalls : []
         currentIndex: wallCar.selected
         onCountChanged: currentIndex = Qt.binding(() => wallCar.selected)
         highlightRangeMode: ListView.StrictlyEnforceRange
@@ -116,6 +116,7 @@ Item {
     // Bottom-right: shuffle interval
     Text {
         id: shuffleLbl
+        visible: wallCar.page === "wallpaper"
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         horizontalAlignment: Text.AlignRight

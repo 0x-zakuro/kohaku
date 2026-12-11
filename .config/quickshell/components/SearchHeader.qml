@@ -286,7 +286,7 @@ Item {
             Keys.onBacktabPressed: searchHeader.tabSwitch(-1)
             Keys.onUpPressed: function(e) { if (searchHeader.isLauncher || searchHeader.isNotif || searchHeader.isCarousel) searchHeader.moveSelection(-1); else e.accepted = false }
             Keys.onDownPressed: function(e) { if (searchHeader.isLauncher || searchHeader.isNotif || searchHeader.isCarousel) searchHeader.moveSelection(1); else e.accepted = false }
-            Keys.onSpacePressed: function(e) { if (searchHeader.isWall) searchHeader.cycleWallTimer(); else if (searchHeader.page === "theme") searchHeader.toggleDarkLight(); else e.accepted = false }
+            Keys.onSpacePressed: function(e) { if (searchHeader.isWall) searchHeader.cycleWallTimer(); else e.accepted = false }
             Keys.onReturnPressed: searchHeader.activateSelected()
             Keys.onEnterPressed: searchHeader.activateSelected()
             Keys.onEscapePressed: { searchHeader.searchQueryEdited(""); searchHeader.backRequested() }
@@ -300,7 +300,7 @@ Item {
                     : (searchHeader.page === "terminal" ? "Search terminal history..."
                     : (searchHeader.isNotif ? "Search notifications..."
                     : (searchHeader.isLauncher ? "Search apps..."
-                    : (searchHeader.isWall ? "Search wallpapers..." : "Search themes..."))))
+                    : (searchHeader.page === "avatar" ? "Search avatars..." : (searchHeader.isWall ? "Search wallpapers..." : "Search themes...")))))
                 visible: searchInput.text === ""
             }
         }

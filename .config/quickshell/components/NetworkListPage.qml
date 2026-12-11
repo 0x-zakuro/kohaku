@@ -26,7 +26,7 @@ Item {
 
     anchors.centerIn: parent
     width: netW - 32
-    height: expandedHeight - 28
+    height: expandedHeight - 32
     opacity: shown ? 1 : 0
     visible: opacity > 0
 
@@ -76,9 +76,9 @@ Item {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: netPanel.netStatus !== "" ? netPanel.netStatus : "↵ connect   esc back"
+            text: netPanel.netStatus
+            visible: netPanel.netStatus !== ""
             color: netPanel.netStatus.indexOf("Failed") >= 0 ? netPanel.theme.danger : netPanel.theme.pal.accent
-            opacity: netPanel.netStatus !== "" ? 1 : 0.7
             font.pixelSize: 11
             width: parent.width * 0.5
             horizontalAlignment: Text.AlignRight

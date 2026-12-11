@@ -27,7 +27,7 @@ Item {
 
     anchors.centerIn: parent
     width: capW - 32
-    height: capH - 28
+    height: capH - 32
     opacity: shown ? 1 : 0
     visible: opacity > 0
 

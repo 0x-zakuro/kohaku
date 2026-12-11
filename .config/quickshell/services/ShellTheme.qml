@@ -24,6 +24,11 @@ QtObject {
             light: { name: "Blood Moon", bg: "#fff5f5", fg: "#24100f", accent: "#b4121f", accent2: "#b24a1b", hover: "#f7d6d8" }
         },
         {
+            name: "ADW",
+            bg: "#242424", fg: "#ffffff", accent: "#3584e4", accent2: "#1b467c", hover: "#323232",
+            light: { name: "ADW", bg: "#fafafa", fg: "#2e3436", accent: "#3584e4", accent2: "#2ec27e", hover: "#ebebeb" }
+        },
+        {
             name: "Wallpaper",
             bg: "#0a0a10", fg: "#e9eaf4", accent: "#8ab4ff", accent2: "#b794f6", hover: "#1c1c28",
             light: { name: "Wallpaper", bg: "#f4f4f8", fg: "#16161e", accent: "#4f6df5", accent2: "#8b5cf6", hover: "#e2e2eb" }
@@ -51,7 +56,7 @@ QtObject {
     ]
 
     readonly property var placements: ["Top", "Left", "Right", "Bottom"]
-    readonly property var opacities: ["1.0", "0.9", "0.8", "0.7", "0.6", "0.5", "0.4", "0.3", "0.2", "0.1"]
+    readonly property var opacities: ["1.0", "0.975", "0.95", "0.9", "0.85", "0.8", "0.75", "0.7", "0.6", "0.5"]
     readonly property var lockTypes: ["Classic", "Zen", "Prism"]
     readonly property var levelOpts: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
     readonly property var animSpeeds: [

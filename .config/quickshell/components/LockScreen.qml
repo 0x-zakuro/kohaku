@@ -21,6 +21,8 @@ Scope {
     property string user: Quickshell.env("USER")
     property string pending: ""
     property string avatarPath: ""
+    property string selectedAvatarPath: ""
+    readonly property string effectiveAvatarPath: selectedAvatarPath !== "" ? selectedAvatarPath : avatarPath
     property string lockscreenPath: ""
     readonly property alias locked: sessionLock.locked
 
@@ -364,8 +366,8 @@ Scope {
                     Image {
                         id: faceImg
                         anchors.fill: parent
-                        source: lock.avatarPath !== ""
-                            ? "file://" + lock.avatarPath.split("/").map(encodeURIComponent).join("/")
+                        source: lock.effectiveAvatarPath !== ""
+                            ? "file://" + lock.effectiveAvatarPath.split("/").map(encodeURIComponent).join("/")
                             : "file://" + Quickshell.env("HOME") + "/.face"
                         fillMode: Image.PreserveAspectCrop
                         visible: false

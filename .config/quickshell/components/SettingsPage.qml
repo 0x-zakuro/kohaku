@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 
 Item {
     id: settings
@@ -318,54 +319,56 @@ Item {
                 // Header + user avatar
                 Item {
                     width: parent.width
-                    height: 36
+                    height: 156
 
-                    Row {
-                        anchors.fill: parent
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 8
-                        spacing: 9
+                    Rectangle {
+                        id: avatarBox
+                        width: 156; height: 156; radius: settings.theme.cr(height)
+                        anchors.centerIn: parent
+                        color: settings.theme.acA(0.2)
+                        border.width: 1
+                        border.color: settings.theme.acA(0.5)
 
                         Rectangle {
-                            width: 26; height: 26; radius: 13
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: settings.theme.acA(0.2)
-                            border.width: 1
-                            border.color: settings.theme.acA(0.5)
-                            clip: true
-
-                            Image {
-                                anchors.fill: parent
-                                visible: settings.avatarPath !== ""
-                                source: settings.avatarPath !== "" ? ("file://" + settings.avatarPath) : ""
-                                fillMode: Image.PreserveAspectCrop
-                            }
-                            Text {
-                                anchors.centerIn: parent
-                                visible: settings.avatarPath === ""
-                                text: settings.userName.length > 0 ? settings.userName[0].toUpperCase() : "K"
-                                color: settings.theme.pal.accent
-                                font.pixelSize: 12
-                                font.weight: Font.Bold
-                            }
+                            id: avatarMask
+                            anchors.fill: parent
+                            radius: avatarBox.radius
+                            visible: false
+                            layer.enabled: true
+                            layer.smooth: true
                         }
 
-                        Column {
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 0
-                            Text {
-                                text: "Settings"
-                                color: settings.theme.pal.fg
-                                font.pixelSize: 14
-                                font.weight: Font.Bold
-                                renderType: Text.NativeRendering
-                            }
-                            Text {
-                                text: settings.userName
-                                color: settings.theme.fgA(0.52)
-                                font.pixelSize: 11
-                                renderType: Text.NativeRendering
-                            }
+                        Image {
+                            id: avatarImg
+                            anchors.fill: parent
+                            visible: false
+                            source: settings.avatarPath !== "" ? ("file://" + settings.avatarPath) : ""
+                            fillMode: Image.PreserveAspectCrop
+                        }
+
+                        MultiEffect {
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            visible: settings.avatarPath !== ""
+                            source: avatarImg
+                            maskEnabled: true
+                            maskSource: avatarMask
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: avatarBox.radius
+                            color: "transparent"
+                            border.width: 2
+                            border.color: settings.theme.acA(0.6)
+                        }
+                        Text {
+                            anchors.centerIn: parent
+                            visible: settings.avatarPath === ""
+                            text: settings.userName.length > 0 ? settings.userName[0].toUpperCase() : "K"
+                            color: settings.theme.pal.accent
+                            font.pixelSize: 48
+                            font.weight: Font.Bold
                         }
                     }
                 }
@@ -652,6 +655,11 @@ Item {
                         idx: 3; title: "Cycle Wallpaper"
                         subtitle: settings.wallEvery > 0 ? ("Every " + settings.wallEvery + " mins") : "Off"
                         hasToggle: true; toggleOn: settings.wallEvery > 0; hasChevron: true
+                    }
+                    SettingCard {
+                        idx: 4; title: "Avatar"
+                        subtitle: settings.avatarPath !== "" ? settings.avatarPath.split("/").pop().replace(/\.[^.]+$/, "") : "Default"
+                        hasChevron: true
                     }
                 }
 

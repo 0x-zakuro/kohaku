@@ -31,7 +31,7 @@ Item {
 
     anchors.centerIn: parent
     width: pvW - 24
-    height: pvH - 20
+    height: pvH - 24
     opacity: shown ? 1 : 0
     visible: opacity > 0
 

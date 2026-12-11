@@ -131,6 +131,7 @@ Scope {
             property string palette: "OLED Mint"
             property bool lightMode: false
             property string wallpaper: ""
+            property string avatar: ""
             onWallpaperChanged: if (palette === "Wallpaper") root.applyTheme()
             property string wallDir: ""     // empty = ~/.config/quickshell/wallpaper
             property int wallEvery: 0       // minutes between random wallpapers, 0 = off
@@ -209,6 +210,7 @@ Scope {
 
     LockScreen {
         id: lock
+        selectedAvatarPath: store.adapter.avatar
         theme: theme
         clock: clock
         wallpaperPath: store.adapter.wallpaper
@@ -258,11 +260,13 @@ Scope {
         property var selMemory: ({})
         property string searchQuery: ""
         property var wallItems: []
+        property var avatarItems: []
         property int rowH: 42
 
         readonly property bool isWall: expanded && page === "wallpaper"
+        readonly property bool isAvatar: expanded && page === "avatar"
         readonly property bool isTheme: expanded && page === "theme"
-        readonly property bool isCarousel: isWall || isTheme
+        readonly property bool isCarousel: isWall || isTheme || isAvatar
         readonly property bool isLauncher: expanded && (page === "launcher" || page === "clipboard" || page === "terminal")
         readonly property bool isSystem: expanded && page === "system"
         readonly property bool isMedia: expanded && page === "media"
@@ -456,7 +460,9 @@ Scope {
         property int tThk: theme.lvPx(theme.ty.thk, lvThk)
 
         property var filteredApps: computeApps()
+        property string avatarDir: Quickshell.env("HOME") + "/.config/quickshell/wallpaper/avatar"
         property var filteredWalls: wallItems.filter(it => searchQuery === "" || it.label.toLowerCase().indexOf(searchQuery.toLowerCase()) !== -1)
+        property var filteredAvatars: avatarItems.filter(it => searchQuery === "" || it.label.toLowerCase().indexOf(searchQuery.toLowerCase()) !== -1)
         property var filteredThemes: theme.palettes.filter(p => searchQuery === "" || p.name.toLowerCase().indexOf(searchQuery.toLowerCase()) !== -1)
 
         property int cW: theme.horiz ? (theme.isBar ? win.width : tLen) : tThk
@@ -762,12 +768,14 @@ Scope {
             selected = 0
             page = pg
             if (pg === "wallpaper") scan.running = true
+            if (pg === "avatar") avatarScan.running = true
             if (pg === "theme") {
                 for (var i = 0; i < theme.palettes.length; i++) {
                     if (theme.palettes[i].name === store.adapter.palette) { selected = i; break }
                 }
             }
             if (pg === "anim") selected = Math.max(0, optionsFor("anim").indexOf(getVal("anim")))
+            if (isLayoutPage(pg)) selected = Math.max(0, optionsFor(pg).indexOf(getVal(pg)))
             if (pg === "nightLight") selected = eyeWarmIdx
             if (pg === "caffeine") selected = cafDurIdx
             if (pg === "wallTimer") selected = Math.max(0, [5, 10, 15, 30, 60].indexOf(store.adapter.wallEvery))
@@ -801,7 +809,7 @@ Scope {
         function goBack() {
             if (wifiPassMode) { wifiPassMode = false; netStatus = ""; return }
             if (page === "wifi" || page === "bluetooth" || page === "power" || page === "hotspot"
-                || ((page === "monitor" || page === "theme" || page === "wallpaper" || page === "anim" || page === "nightLight" || page === "caffeine" || page === "wallTimer" || page === "powerProfile" || idleActForPage(page) !== "" || isLayoutPage(page)) && fromSystem)) {
+                || ((page === "monitor" || page === "theme" || page === "wallpaper" || page === "avatar" || page === "anim" || page === "nightLight" || page === "caffeine" || page === "wallTimer" || page === "powerProfile" || idleActForPage(page) !== "" || isLayoutPage(page)) && fromSystem)) {
                 fromSystem = false
                 page = "system"
                 selected = 0
@@ -863,11 +871,12 @@ Scope {
                     lo.push({ label: "Width: "  + getVal(theme.horiz ? "length" : "thick"),  page: theme.horiz ? "length" : "thick" })
                     lo.push({ label: "Height: " + getVal(theme.horiz ? "thick"  : "length"), page: theme.horiz ? "thick"  : "length" })
                 }
-                lo.push({ label: "Transparency: " + Math.round((1 - parseFloat(getVal("opacity"))) * 100) + "%", page: "opacity" })
+                lo.push({ label: "Transparency: " + (Math.round((1 - parseFloat(getVal("opacity"))) * 1000) / 10) + "%", page: "opacity" })
                 lo.push({ label: "Lock screen", page: "lockType" })
                 return lo
             }
             if (page === "wallpaper") return filteredWalls
+            if (page === "avatar") return filteredAvatars
             if (page === "theme") return filteredThemes.map(p => ({ label: p.name }))
             var out = []
             var list = optionsFor(page)
@@ -998,6 +1007,8 @@ Scope {
             } else if (page === "wallpaper") {
                 store.adapter.wallpaper = it.path
                 if (store.adapter.wallEvery > 0) wallTimer.restart()
+            } else if (page === "avatar") {
+                store.adapter.avatar = it.path
             } else {
                 setVal(page, it.label)
             }
@@ -1091,6 +1102,7 @@ Scope {
         function setBrightness(pct) {
             lastSlide = Date.now()
             briPct = Math.max(1, Math.min(100, Math.round(pct)))
+            Quickshell.execDetached(["pw-play", "/usr/share/sounds/freedesktop/stereo/audio-volume-change.oga"])
             if (!briProc.running) {
                 briProc.command = ["sh", "-c", "if command -v brightnessctl >/dev/null 2>&1; then brightnessctl -q set \"$1%\"; else for d in /sys/class/backlight/*; do [ -r \"$d/max_brightness\" ] || continue; max=$(cat \"$d/max_brightness\"); val=$(( max * $1 / 100 )); busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto org.freedesktop.login1.Session SetBrightness ssu backlight \"$(basename \"$d\")\" \"$val\" 2>/dev/null || echo \"$val\" > \"$d/brightness\"; break; done; fi", "sh", String(briPct)]
                 briProc.running = true
@@ -1103,7 +1115,7 @@ Scope {
             setVal(k, opts[(Math.max(0, i) + d + opts.length) % opts.length])
         }
         function stepSys(d) {
-            var counts = [3, 5, 1, 4, 8, 5]
+            var counts = [3, 5, 1, 5, 8, 5]
             var n = counts[settingsTab] || 1
             sysIdx = (sysIdx + d + n) % n
         }
@@ -1204,6 +1216,7 @@ Scope {
                 if (idx === 1) { fromSystem = true; gotoApp("theme") }
                 else if (idx === 2) { fromSystem = true; gotoApp("wallpaper") }
                 else if (idx === 3) { fromSystem = true; gotoApp("wallTimer") }
+                else if (idx === 4) { fromSystem = true; gotoApp("avatar") }
             } else if (settingsTab === 4) {
                 var layoutPages = ["type", "placement", "length", "thick", "rounding", "inner", "opacity", "anim"]
                 if (idx >= 0 && idx < layoutPages.length) { fromSystem = true; gotoApp(layoutPages[idx]) }
@@ -1260,8 +1273,8 @@ Scope {
             var old = lockState
             lockState = now
             if (!old) return
-            if (now[0] !== old[0]) pushOsd("caps", "Caps Lock", now[0] === "1" ? "On" : "Off", 0, false)
-            if (now[1] !== old[1]) pushOsd("num", "Num Lock", now[1] === "1" ? "On" : "Off", 0, false)
+            if (now[0] !== old[0]) { pushOsd("caps", "Caps Lock", now[0] === "1" ? "On" : "Off", 0, false); Quickshell.execDetached(["pw-play", "/usr/share/sounds/freedesktop/stereo/dialog-error.oga"]) }
+            if (now[1] !== old[1]) { pushOsd("num", "Num Lock", now[1] === "1" ? "On" : "Off", 0, false); Quickshell.execDetached(["pw-play", "/usr/share/sounds/freedesktop/stereo/dialog-error.oga"]) }
         }
         function runToggle(cmd) {
             actionAt = Date.now()
@@ -1724,6 +1737,27 @@ Scope {
             }
         }
 
+        Process {
+            id: avatarScan
+            command: ["sh", "-c", "mkdir -p \"$1\"; find -L \"$1\" -maxdepth 1 -type f | sort", "sh", win.avatarDir]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    var lines = text.trim().split("\n")
+                    var out = []
+                    var cur = 0
+                    var activeAvatar = store.adapter.avatar !== "" ? store.adapter.avatar : lock.avatarPath
+                    for (var i = 0; i < lines.length; i++) {
+                        var p = lines[i]
+                        if (!/\.(jpe?g|png|webp|bmp)$/i.test(p)) continue
+                        if (p === activeAvatar) cur = out.length
+                        out.push({ label: p.split("/").pop().replace(/\.[^.]+$/, ""), path: p })
+                    }
+                    win.avatarItems = out
+                    if (win.page === "avatar") win.selected = cur
+                }
+            }
+        }
+
         // === Input Regions & Keyboard ===
         Item {
             id: hitbox
@@ -1799,7 +1833,7 @@ Scope {
             }
             Keys.onSpacePressed: function(event) {
                 if (win.isNotif && (event.modifiers & Qt.ShiftModifier)) win.clearNotifs()
-                else if (win.isSystem) win.sysToggle(win.sysIdx)
+                else if (win.isSystem && win.settingsTab !== 2 && win.settingsTab !== 4 && (win.settingsTab !== 3 || win.sysIdx === 0 || win.sysIdx === 3) && (win.settingsTab !== 5 || win.sysIdx !== 0)) win.sysToggle(win.sysIdx)
                 else if (win.isCapture && win.capTab === 1) {
                     if (win.capRecIdx === 0) win.capRecArea = !win.capRecArea
                     else win.capMicOn = !win.capMicOn
@@ -1813,13 +1847,13 @@ Scope {
             }
             Keys.onLeftPressed: {
                 if (win.isMedia) win.mediaCmd(["previous"])
-                else if (win.isSystem) win.sysAdjust(win.sysIdx, -1)
+                else if (win.isSystem && win.settingsTab !== 2 && win.settingsTab !== 3 && win.settingsTab !== 4 && win.settingsTab !== 5) win.sysAdjust(win.sysIdx, -1)
                 else if (win.isCarousel || win.isPreview) win.move(-1)
                 else if (win.page === "main" && win.items.length > 0) win.selected = (win.selected + win.items.length - 1) % win.items.length
             }
             Keys.onRightPressed: {
                 if (win.isMedia) win.mediaCmd(["next"])
-                else if (win.isSystem) win.sysAdjust(win.sysIdx, 1)
+                else if (win.isSystem && win.settingsTab !== 2 && win.settingsTab !== 3 && win.settingsTab !== 4 && win.settingsTab !== 5) win.sysAdjust(win.sysIdx, 1)
                 else if (win.isCarousel || win.isPreview) win.move(1)
                 else if (win.page === "main" && win.items.length > 0) win.selected = (win.selected + 1) % win.items.length
             }
@@ -2193,7 +2227,7 @@ Scope {
                 activeTab: win.settingsTab
                 rowIdx: win.sysIdx
                 userName: lock.user
-                avatarPath: lock.avatarPath
+                avatarPath: store.adapter.avatar !== "" ? store.adapter.avatar : lock.avatarPath
                 wifiOn: win.wifiOn
                 wifiSsid: win.wifiSsid
                 btOn: win.btOn
@@ -2303,7 +2337,7 @@ Scope {
                 isLauncher: win.isLauncher
                 isNotif: win.isNotif
                 isApp: win.isApp
-                isWall: win.isWall
+                isWall: win.isWall || win.isAvatar
                 isCarousel: win.isCarousel
                 hasSearch: win.hasSearch
                 itemCount: win.items.length
@@ -2338,13 +2372,13 @@ Scope {
             WallpaperCarouselPage {
                 theme: theme
                 snap: win.snap
-                shown: win.isWall
+                shown: win.isWall || win.isAvatar
                 page: win.page
-                filteredWalls: win.filteredWalls
+                filteredWalls: win.isAvatar ? win.filteredAvatars : win.filteredWalls
                 items: win.items
                 selected: win.selected
                 searchQuery: win.searchQuery
-                wallDir: win.wallDir
+                wallDir: win.isAvatar ? win.avatarDir : win.wallDir
                 wallEvery: store.adapter.wallEvery
                 onHovered: function(i) { win.selected = i }
                 onActivated: function(i) { win.activate(i) }
