@@ -17,6 +17,16 @@ QtObject {
             name: "Carbon Blue",
             bg: "#1d1b1d", fg: "#e1e2d5", accent: "#29a3d6", accent2: "#ffffff", hover: "#333333",
             light: { name: "Carbon Blue", bg: "#ffffff", fg: "#1d1b1d", accent: "#29a3d6", accent2: "#2d2a2e", hover: "#e6e4e8" }
+        },
+        {
+            name: "Blood Moon",
+            bg: "#000000", fg: "#ffeaea", accent: "#ff4d5a", accent2: "#ff8c61", hover: "#1c1c1c",
+            light: { name: "Blood Moon", bg: "#fff5f5", fg: "#24100f", accent: "#b4121f", accent2: "#b24a1b", hover: "#f7d6d8" }
+        },
+        {
+            name: "Wallpaper",
+            bg: "#0a0a10", fg: "#e9eaf4", accent: "#8ab4ff", accent2: "#b794f6", hover: "#1c1c28",
+            light: { name: "Wallpaper", bg: "#f4f4f8", fg: "#16161e", accent: "#4f6df5", accent2: "#8b5cf6", hover: "#e2e2eb" }
         }
     ]
 
@@ -61,6 +71,7 @@ QtObject {
     // === Active Configuration Inputs ===
     property string paletteName: "OLED Mint"
     property bool lightMode: false
+    property var wallpaperPalette: null
     property string roundingName: "Round"
     property string innerRoundingName: "Round"
     property string typeName: "Pill"
@@ -70,7 +81,7 @@ QtObject {
     property bool snap: false
 
     // === Derived Theme State ===
-    readonly property var basePal: byName(palettes, paletteName)
+    readonly property var basePal: (paletteName === "Wallpaper" && wallpaperPalette) ? wallpaperPalette : byName(palettes, paletteName)
     readonly property var pal: (lightMode && basePal.light) ? basePal.light : basePal
     readonly property var rd: byName(roundings, roundingName)
     readonly property var ird: byName(roundings, innerRoundingName)

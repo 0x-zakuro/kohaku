@@ -21,7 +21,9 @@ Item {
     signal stepToPage(string pg)
     signal backRequested()
 
-    anchors.centerIn: parent
+    anchors.top: parent.top
+    anchors.topMargin: 16
+    anchors.horizontalCenter: parent.horizontalCenter
     width: notesW - 32
     height: notesH - 32
     opacity: shown ? 1 : 0
@@ -82,17 +84,12 @@ Item {
             }
         }
 
-        SegmentedTabs {
+        Item {
             id: notesTabs
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            theme: notesPanel.theme
-            current: notesPanel.page
-            tabs: [
-                { t: "Notes", p: "notes" },
-                { t: "Shelf", p: "shelf" }
-            ]
-            onSelected: function(v) { notesPanel.stepToPage(v) }
+            width: 128
+            height: 32
         }
 
         Rectangle {

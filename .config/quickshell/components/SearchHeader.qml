@@ -163,20 +163,6 @@ Item {
                 font.pixelSize: 11
             }
         }
-
-        SegmentedTabs {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            theme: searchHeader.theme
-            current: searchHeader.page
-            tabs: [
-                { t: "Theme", p: "theme" },
-                { t: "Wallpaper", p: "wallpaper" },
-                { t: "Layout", p: "layout" },
-                { t: "Animation", p: "anim" }
-            ]
-            onSelected: function(v) { searchHeader.gotoAppPage(v) }
-        }
     }
 
     // Clear all notifications / clipboard history (right of search bar)

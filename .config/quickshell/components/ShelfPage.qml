@@ -25,7 +25,9 @@ Item {
     signal clearRequested()
     signal removeRequested(int index)
 
-    anchors.centerIn: parent
+    anchors.top: parent.top
+    anchors.topMargin: 16
+    anchors.horizontalCenter: parent.horizontalCenter
     width: shelfW - 32
     height: shelfH - 32
     opacity: shown ? 1 : 0
@@ -69,18 +71,6 @@ Item {
                 color: (shelfPanel.containsDrag || shelfPanel.shelfMsg !== "") ? shelfPanel.theme.pal.accent : shelfPanel.theme.fgA(0.55)
                 font.pixelSize: 11
             }
-        }
-
-        SegmentedTabs {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            theme: shelfPanel.theme
-            current: shelfPanel.page
-            tabs: [
-                { t: "Notes", p: "notes" },
-                { t: "Shelf", p: "shelf" }
-            ]
-            onSelected: function(v) { shelfPanel.stepToPage(v) }
         }
     }
 

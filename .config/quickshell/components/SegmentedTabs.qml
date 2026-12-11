@@ -37,8 +37,6 @@ Rectangle {
                 radius: segTabs.theme.cr(height)
                 color: on ? segTabs.theme.acA(0.20) : "transparent"
 
-                Behavior on color { ColorAnimation { duration: segTabs.theme.tHover(); easing.type: Easing.OutCubic } }
-
                 Row {
                     id: tabContent
                     anchors.centerIn: parent

@@ -83,7 +83,7 @@ Item {
             color: sel ? notifPanel.theme.fgA(0.09) : notifPanel.theme.fgA(0.05)
             border.width: 1
             border.color: sel ? notifPanel.theme.acA(0.65) : notifPanel.theme.fgA(0.07)
-            Behavior on color { ColorAnimation { duration: notifPanel.theme.tHover(); easing.type: Easing.OutCubic } }
+            Behavior on color { enabled: notifPanel.opacity === 1; ColorAnimation { duration: notifPanel.theme.tHover(); easing.type: Easing.OutCubic } }
 
             MouseArea {
                 anchors.fill: parent

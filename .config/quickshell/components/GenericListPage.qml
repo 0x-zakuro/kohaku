@@ -21,10 +21,25 @@ ListView {
     signal activated(int index)
     signal cycleIdleRequested(string act)
 
+    readonly property string hdrTitle: page === "nightLight" ? "Night Light"
+        : (page === "caffeine" ? "Caffeine"
+        : (page === "wallTimer" ? "Cycle Wallpaper"
+        : (page === "idleDim" ? "Dim Screen After"
+        : (page === "idleLock" ? "Lock Screen After"
+        : (page === "idleSuspend" ? "Suspend After"
+        : (page === "idleLogout" ? "Logout After"
+        : (page === "powerProfile" ? "Battery Profile" : "")))))))
+    readonly property string hdrSub: page === "nightLight" ? "Color temperature"
+        : (page === "caffeine" ? "Keep screen awake"
+        : (page === "wallTimer" ? "Select interval"
+        : (page === "powerProfile" ? "Select power mode"
+        : (page.indexOf("idle") === 0 ? "Select timeout" : ""))))
+    readonly property bool hasHdr: hdrTitle !== ""
+
     anchors.centerIn: parent
     anchors.verticalCenterOffset: isApp ? 26 : 0
     width: theme.isBar ? 280 : expandedWidth - 24
-    height: listHeight
+    height: listHeight + (hasHdr ? 44 : 0)
     clip: true
     interactive: false
     spacing: 0
@@ -34,6 +49,34 @@ ListView {
     currentIndex: selected
 
     onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+
+    header: hasHdr ? hdrComp : null
+    Component {
+        id: hdrComp
+        Item {
+            width: lv.width
+            height: 44
+            Column {
+                anchors.left: parent.left
+                anchors.leftMargin: 8
+                anchors.top: parent.top
+                spacing: 1
+                Text {
+                    text: lv.hdrTitle
+                    color: lv.theme.pal.fg
+                    font.pixelSize: 15
+                    font.weight: Font.Bold
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    text: lv.hdrSub
+                    color: lv.theme.fgA(0.55)
+                    font.pixelSize: 11
+                    renderType: Text.NativeRendering
+                }
+            }
+        }
+    }
 
     Behavior on opacity {
         enabled: !lv.snap
@@ -70,8 +113,8 @@ ListView {
             border.width: 1
             border.color: mrow.sel ? lv.theme.acA(0.65) : lv.theme.fgA(0.05)
 
-            Behavior on color { ColorAnimation { duration: lv.theme.tHover(); easing.type: Easing.OutCubic } }
-            Behavior on border.color { ColorAnimation { duration: lv.theme.tHover(); easing.type: Easing.OutCubic } }
+            Behavior on color { enabled: lv.opacity === 1; ColorAnimation { duration: lv.theme.tHover(); easing.type: Easing.OutCubic } }
+            Behavior on border.color { enabled: lv.opacity === 1; ColorAnimation { duration: lv.theme.tHover(); easing.type: Easing.OutCubic } }
 
             Rectangle {
                 anchors.left: parent.left

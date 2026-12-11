@@ -114,7 +114,7 @@ Item {
             border.width: 1
             border.color: index === netPanel.selected ? netPanel.theme.acA(0.65) : netPanel.theme.fgA(0.06)
 
-            Behavior on color { ColorAnimation { duration: netPanel.theme.tHover(); easing.type: Easing.OutCubic } }
+            Behavior on color { enabled: netPanel.opacity === 1; ColorAnimation { duration: netPanel.theme.tHover(); easing.type: Easing.OutCubic } }
 
             ShellIcon {
                 id: nIcon

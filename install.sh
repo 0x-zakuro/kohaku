@@ -89,7 +89,11 @@ cp -r "$DOTFILES_DIR/.config/." "$TARGET_HOME/.config/"
 if [[ -d "$DOTFILES_DIR/.local" ]]; then
   cp -r "$DOTFILES_DIR/.local/." "$TARGET_HOME/.local/"
 fi
-chmod +x "$TARGET_HOME/.config/quickshell/scripts/screenshot.sh" 2>/dev/null || true
+if [[ -d "$DOTFILES_DIR/themes" ]]; then
+  mkdir -p "$TARGET_HOME/.config/quickshell/themes"
+  cp -r "$DOTFILES_DIR/themes/." "$TARGET_HOME/.config/quickshell/themes/"
+fi
+chmod +x "$TARGET_HOME/.config/quickshell/scripts/screenshot.sh" "$TARGET_HOME/.config/quickshell/scripts/apply-theme.sh" "$TARGET_HOME/.config/quickshell/scripts/gen-wallpaper-theme.py" 2>/dev/null || true
 ok "user configs in place"
 
 # ─────────────────────────────────────────────────────────────
@@ -103,6 +107,12 @@ if [[ -d "$DOTFILES_DIR/etc" ]]; then
 else
   warn "etc/ not found — skipped"
 fi
+
+info "setting up user-writable Chromium/Helium theme policy…"
+sudo install -d -m 755 /etc/chromium/policies/managed
+sudo touch /etc/chromium/policies/managed/noctalia-color.json
+sudo chown "$TARGET_USER:$TARGET_USER" /etc/chromium/policies/managed/noctalia-color.json
+ok "Chromium/Helium theme policy ready"
 
 info "enabling NVIDIA runtime power management…"
 echo 'ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{power/control}="auto"' |
@@ -124,7 +134,7 @@ step 3 "Official packages"
 
 sudo pacman -Syu --needed --noconfirm \
   adw-gtk-theme base-devel brightnessctl cliphist ffmpeg grim gvfs gvfs-mtp \
-  kitty libnotify libva-mesa-driver loupe luciole mesa mpv neovim obsidian \
+  jq kitty libnotify libva-mesa-driver loupe luciole mesa mpv neovim obsidian \
   psmisc python quickshell slurp starship udisks2 umbriel vulkan-radeon \
   wf-recorder wl-clipboard wlsunset zed zsh zsh-autosuggestions zsh-syntax-highlighting
 ok "pacman packages installed"

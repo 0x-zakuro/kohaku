@@ -24,10 +24,26 @@ Scope {
         precision: SystemClock.Minutes
     }
 
+    property var wallpaperPalette: null
+
+    FileView {
+        id: wallPalView
+        path: Quickshell.env("HOME") + "/.config/quickshell/themes/wallpaper/palette.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                var parsed = JSON.parse(text())
+                if (parsed && parsed.bg) root.wallpaperPalette = parsed
+            } catch (e) {}
+        }
+    }
+
     ShellTheme {
         id: theme
         paletteName: store.adapter.palette
         lightMode: store.adapter.lightMode
+        wallpaperPalette: root.wallpaperPalette
         roundingName: store.adapter.rounding
         innerRoundingName: store.adapter.innerRounding
         typeName: store.adapter.type
@@ -39,7 +55,7 @@ Scope {
 
     SystemMonitorService {
         id: monitorService
-        active: win.isMonitor
+        active: win.isMonitor || (win.isSystem && win.settingsTab === 2)
     }
 
     NotificationServer {
@@ -115,8 +131,10 @@ Scope {
             property string palette: "OLED Mint"
             property bool lightMode: false
             property string wallpaper: ""
+            onWallpaperChanged: if (palette === "Wallpaper") root.applyTheme()
             property string wallDir: ""     // empty = ~/.config/quickshell/wallpaper
             property int wallEvery: 0       // minutes between random wallpapers, 0 = off
+            property int lastWallEvery: 10
             property string rounding: "Round"
             property string innerRounding: "Round"
             property string placement: "Top"
@@ -168,9 +186,19 @@ Scope {
         if (store.adapter.wallEvery > 0) wallTimer.restart()
     }
 
+    function applyTheme() {
+        Quickshell.execDetached([
+            "bash",
+            Quickshell.env("HOME") + "/.config/quickshell/scripts/apply-theme.sh",
+            store.adapter.palette,
+            store.adapter.lightMode ? "light" : "dark",
+            store.adapter.wallpaper
+        ])
+    }
+
     function toggleDarkLight() {
         store.adapter.lightMode = !store.adapter.lightMode
-        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", store.adapter.lightMode ? "prefer-light" : "prefer-dark"])
+        root.applyTheme()
     }
 
     // === Background & System Layers ===
@@ -269,8 +297,8 @@ Scope {
         property int notifH: notifPage.count === 0 ? 170 : Math.min(Math.round(scrH * 0.65), 116 + notifPage.count * 94)
         property int capW: 500
         property int capH: 312
-        property int sysW: 500
-        property int sysH: 456
+        property int sysW: Math.min(700, Math.max(620, Math.round(scrW * 0.42)))
+        property int sysH: settingsPage.contentH
         property int monW: 500
         property int monH: 300
         property int shelfW: 500
@@ -329,6 +357,7 @@ Scope {
 
         // === System Panel State ===
         property int sysIdx: 0
+        property int settingsTab: 0
         property bool wifiOn: false
         property bool btOn: false
         property bool hotspotOn: false
@@ -337,6 +366,8 @@ Scope {
         property bool muted: false
         readonly property real volMax: 1.5
         property int volPct: 50
+        property bool micMuted: false
+        property int micPct: 100
         property int briPct: 50
         property double lastSlide: 0
         property int batPct: 100
@@ -430,13 +461,17 @@ Scope {
 
         property int cW: theme.horiz ? (theme.isBar ? win.width : tLen) : tThk
         property int cH: theme.horiz ? tThk : (theme.isBar ? win.height : tLen)
-        property int eW: (theme.isBar && theme.horiz) ? win.width : Math.max(isShot ? shotW : isPreview ? pvW : isCarousel ? 820 : (isLauncher ? launchW : 500), cW)
+        property int eW: (theme.isBar && theme.horiz) ? win.width : Math.max(
+            isShot ? shotW : isSystem ? sysW : isNotes ? notesW : isPreview ? pvW : isCarousel ? 820
+            : (isLauncher ? launchW : (page === "main" ? groupBar.implicitWidth + 24 : 500)),
+            cW
+        )
         property int eH: (theme.isBar && !theme.horiz) ? win.height : Math.max(
             isShot ? shotH : isNotes ? notesH : isShelf ? shelfH : isPreview ? pvH : isCarousel ? 264
             : (isLauncher ? 117 + launchRows * rowH : (isSystem ? sysH : (isMonitor ? monH : (isMedia ? mediaH
             : (isNotif ? notifH : (isCapture ? capH : (isHotspotPage ? hsEdit.implicitHeight + 28
             : isNetList ? (wifiPassMode ? 120 : 62 + netRows * rowH)
-            : (page === "main" ? groupBar.implicitHeight + 20 : listH + 20 + (isApp ? 52 : 0))))))))),
+            : (page === "main" ? groupBar.implicitHeight + 20 : listH + 20 + (isApp ? 52 : ((page === "nightLight" || page === "caffeine" || page === "wallTimer" || page === "powerProfile" || idleActForPage(page) !== "") ? 44 : 0)))))))))),
             cH
         )
         property int curW: expanded ? eW : (showOsd ? Math.max(lockOsd ? 190 : 270, cW) : (showToast ? Math.max(500, cW) : (showMedia ? Math.max(380, cW) : cW)))
@@ -445,11 +480,10 @@ Scope {
         property int curGap: ((showMedia || showToast) && !theme.isFlat) ? 4 : theme.gap
 
         property var mainItems: [
-            { label: "System",     page: "system",   icon: "sys" },
-            { label: "Appearance", page: "theme",    icon: "theme" },
-            { label: "Notes",      page: "notes",    icon: "win" },
-            { label: "Search",     page: "launcher", icon: "search" },
-            { label: "Capture",    page: "capture",  icon: "capture" }
+            { label: "Settings", page: "system",   icon: "sys" },
+            { label: "Notes",    page: "notes",    icon: "win" },
+            { label: "Search",   page: "launcher", icon: "search" },
+            { label: "Capture",  page: "capture",  icon: "capture" }
         ]
         property var tabPages: ["launcher", "clipboard", "terminal", "notifications"]
         property var appPages: ["theme", "wallpaper", "layout", "anim"]
@@ -601,12 +635,32 @@ Scope {
             else if (act === "logout") v = store.adapter.idleLogoutIdx
             return (v >= 0 && v < delaysFor(act).length) ? v : 0
         }
+        property var lastIdleIdx: ({ dim: 1, lock: 1, suspend: 1, logout: 1 })
+        function idleActForPage(p) {
+            if (p === "idleDim") return "dim"
+            if (p === "idleLock") return "lock"
+            if (p === "idleSuspend") return "suspend"
+            if (p === "idleLogout") return "logout"
+            return ""
+        }
+        function setIdleIdx(act, idx) {
+            if (act === "lock") store.adapter.idleLockIdx = idx
+            else if (act === "dim") store.adapter.idleDimIdx = idx
+            else if (act === "suspend") store.adapter.idleSuspendIdx = idx
+            else if (act === "logout") store.adapter.idleLogoutIdx = idx
+            if (idx > 0) lastIdleIdx[act] = idx
+        }
+        function toggleIdle(act) {
+            var cur = idleIdxFor(act)
+            if (cur > 0) {
+                lastIdleIdx[act] = cur
+                setIdleIdx(act, 0)
+            } else {
+                setIdleIdx(act, lastIdleIdx[act] > 0 ? lastIdleIdx[act] : 1)
+            }
+        }
         function cycleIdle(act) {
-            var next = (idleIdxFor(act) + 1) % delaysFor(act).length
-            if (act === "lock") store.adapter.idleLockIdx = next
-            else if (act === "dim") store.adapter.idleDimIdx = next
-            else if (act === "suspend") store.adapter.idleSuspendIdx = next
-            else if (act === "logout") store.adapter.idleLogoutIdx = next
+            setIdleIdx(act, (idleIdxFor(act) + 1) % delaysFor(act).length)
         }
         function execPowerAct(act) {
             if (act === "lock") { lock.lockNow(); return }
@@ -657,8 +711,14 @@ Scope {
             if (k === "placement") return theme.placements
             if (k === "opacity")   return theme.opacities
             if (k === "anim")      return theme.names(theme.animSpeeds)
-            if (k === "lockType")  return theme.lockTypes
+            if (k === "lockType")   return theme.lockTypes
             if (k === "length" || k === "thick") return theme.levelOpts
+            if (k === "nightLight") return eyeWarmths.map(w => w.label)
+            if (k === "caffeine")   return cafDurations.map(c => c.label)
+            if (k === "wallTimer")    return ["Every 5 mins", "Every 10 mins", "Every 15 mins", "Every 30 mins", "Every 60 mins"]
+            if (k === "powerProfile") return powerProfiles
+            var idleAct = idleActForPage(k)
+            if (idleAct !== "")     return delaysFor(idleAct).slice(1).map(d => d.label)
             return []
         }
 
@@ -708,6 +768,12 @@ Scope {
                 }
             }
             if (pg === "anim") selected = Math.max(0, optionsFor("anim").indexOf(getVal("anim")))
+            if (pg === "nightLight") selected = eyeWarmIdx
+            if (pg === "caffeine") selected = cafDurIdx
+            if (pg === "wallTimer") selected = Math.max(0, [5, 10, 15, 30, 60].indexOf(store.adapter.wallEvery))
+            if (pg === "powerProfile") selected = Math.max(0, powerProfiles.indexOf(powerProfile))
+            var idleAct = idleActForPage(pg)
+            if (idleAct !== "") selected = Math.max(0, idleIdxFor(idleAct) - 1)
         }
         function stepApp(d) {
             var i = appPages.indexOf(page)
@@ -715,9 +781,9 @@ Scope {
             gotoApp(appPages[(i + d + appPages.length) % appPages.length])
         }
         function tabSwitch(d) {
-            if (isCapture) capTab = capTab === 0 ? 1 : 0
+            if (isSystem) { settingsTab = (settingsTab + d + 6) % 6; sysIdx = 0 }
+            else if (isCapture) capTab = capTab === 0 ? 1 : 0
             else if (isShelf) stepTo("notes")
-            else if (isApp) stepApp(d)
             else if (isLauncher || isNotif) stepTab(d)
         }
         function stepTo(pg) {
@@ -734,14 +800,15 @@ Scope {
         }
         function goBack() {
             if (wifiPassMode) { wifiPassMode = false; netStatus = ""; return }
-            if (page === "wifi" || page === "bluetooth" || page === "power" || page === "hotspot" || (page === "monitor" && fromSystem)) {
+            if (page === "wifi" || page === "bluetooth" || page === "power" || page === "hotspot"
+                || ((page === "monitor" || page === "theme" || page === "wallpaper" || page === "anim" || page === "nightLight" || page === "caffeine" || page === "wallTimer" || page === "powerProfile" || idleActForPage(page) !== "" || isLayoutPage(page)) && fromSystem)) {
+                fromSystem = false
                 page = "system"
                 selected = 0
                 netStatus = ""
                 status.running = true
                 return
             }
-            if (page === "launcher") { expanded = false; return }
             if (page !== "main") {
                 if (!fromMenu && !isLayoutPage(page)) { expanded = false; return }
                 var target = parentPage(page)
@@ -810,6 +877,12 @@ Scope {
 
         function isActive(it) {
             if (page === "theme") return it.label === store.adapter.palette
+            if (page === "nightLight") return it.label === eyeWarmths[eyeWarmIdx].label
+            if (page === "caffeine") return it.label === cafDurations[cafDurIdx].label
+            if (page === "wallTimer") return parseInt(it.label.replace(/\D+/g, "")) === store.adapter.wallEvery
+            if (page === "powerProfile") return it.label === powerProfile
+            var idleAct = idleActForPage(page)
+            if (idleAct !== "") return it.label === delaysFor(idleAct)[idleIdxFor(idleAct)].label
             if (isLayoutPage(page) || page === "anim" || page === "lockType") return it.label === getVal(page)
             return false
         }
@@ -901,10 +974,27 @@ Scope {
                 if ((isLayoutPage(it.page) && it.page !== "layout") || it.page === "anim" || it.page === "lockType") {
                     selected = Math.max(0, optionsFor(it.page).indexOf(getVal(it.page)))
                 }
-                if (it.page === "system") { win.sysIdx = 0; status.running = true }
+                if (it.page === "system") { win.settingsTab = 0; win.sysIdx = 0; win.fromSystem = false; status.running = true }
                 if (it.page === "notifications") status.running = true
             } else if (page === "theme") {
                 store.adapter.palette = it.label
+                root.applyTheme()
+            } else if (page === "nightLight") {
+                eyeWarmIdx = i
+                if (eyeCareOn) applyEyeCare()
+            } else if (page === "caffeine") {
+                cafDurIdx = i
+                if (caffeineOn) startCaffeine()
+            } else if (page === "wallTimer") {
+                var mins = [5, 10, 15, 30, 60][i] || 10
+                store.adapter.wallEvery = mins
+                store.adapter.lastWallEvery = mins
+                wallTimer.restart()
+            } else if (page === "powerProfile") {
+                powerProfile = powerProfiles[i] || "balanced"
+                runToggle(["powerprofilesctl", "set", powerProfile])
+            } else if (idleActForPage(page) !== "") {
+                setIdleIdx(idleActForPage(page), i + 1)
             } else if (page === "wallpaper") {
                 store.adapter.wallpaper = it.path
                 if (store.adapter.wallEvery > 0) wallTimer.restart()
@@ -981,6 +1071,12 @@ Scope {
             var d = Pipewire.defaultAudioSink
             if (d && d.audio) d.audio.volume = fromVolPct(volPct)
         }
+        function setMicVolume(pct) {
+            lastSlide = Date.now()
+            micPct = Math.max(0, Math.min(100, Math.round(pct)))
+            var d = Pipewire.defaultAudioSource
+            if (d && d.audio) d.audio.volume = fromVolPct(micPct)
+        }
         function stepVolume(d) {
             var sink = Pipewire.defaultAudioSink
             if (!sink || !sink.audio) return
@@ -1000,53 +1096,120 @@ Scope {
                 briProc.running = true
             }
         }
+        function cycleOpt(k, d) {
+            var opts = optionsFor(k)
+            if (!opts || opts.length === 0) return
+            var i = opts.indexOf(getVal(k))
+            setVal(k, opts[(Math.max(0, i) + d + opts.length) % opts.length])
+        }
         function stepSys(d) {
-            var order = [0, 1, 2, 3, 4, 5, 8, 6]
-            sysIdx = order[(order.indexOf(sysIdx) + d + order.length) % order.length]
+            var counts = [3, 5, 1, 4, 8, 5]
+            var n = counts[settingsTab] || 1
+            sysIdx = (sysIdx + d + n) % n
+        }
+        function sysAdjust(idx, d) {
+            if (settingsTab === 1) {
+                if (idx === 0) setVolume(volPct + d * 5)
+                else if (idx === 1) setMicVolume(micPct + d * 5)
+                else if (idx === 2) setBrightness(briPct + d * 5)
+                else if (idx === 3) { eyeWarmIdx = (eyeWarmIdx + d + eyeWarmths.length) % eyeWarmths.length; if (eyeCareOn) applyEyeCare() }
+                else if (idx === 4) { cafDurIdx = (cafDurIdx + d + cafDurations.length) % cafDurations.length; if (caffeineOn) startCaffeine() }
+            } else if (settingsTab === 2) {
+                if (idx === 0) {
+                    var ni = (powerProfiles.indexOf(powerProfile) + d + powerProfiles.length) % powerProfiles.length
+                    powerProfile = powerProfiles[ni]
+                    runToggle(["powerprofilesctl", "set", powerProfile])
+                }
+            } else if (settingsTab === 3) {
+                if (idx === 0) root.toggleDarkLight()
+                else if (idx === 1) {
+                    var names = theme.names(theme.palettes)
+                    var pi = names.indexOf(store.adapter.palette)
+                    store.adapter.palette = names[(Math.max(0, pi) + d + names.length) % names.length]
+                    root.applyTheme()
+                } else if (idx === 3) root.cycleWallTimer()
+            } else if (settingsTab === 4) {
+                var layoutKeys = ["type", "placement", "length", "thick", "rounding", "inner", "opacity", "anim"]
+                if (idx >= 0 && idx < layoutKeys.length) cycleOpt(layoutKeys[idx], d)
+            } else if (settingsTab === 5) {
+                if (idx === 0) cycleOpt("lockType", d)
+                else if (idx === 1) cycleIdle("dim")
+                else if (idx === 2) cycleIdle("lock")
+                else if (idx === 3) cycleIdle("suspend")
+                else if (idx === 4) cycleIdle("logout")
+            }
         }
         function sysToggle(idx) {
-            if (idx === 0) {
-                runToggle(["nmcli", "radio", "wifi", wifiOn ? "off" : "on"])
-                wifiOn = !wifiOn
-            } else if (idx === 1) {
-                runToggle(["bluetoothctl", "power", btOn ? "off" : "on"])
-                btOn = !btOn
-            } else if (idx === 2) {
-                toggleHotspot()
-            } else if (idx === 4) {
-                if (caffeineOn) { cafProc.running = false; caffeineOn = false }
-                else startCaffeine()
-            } else if (idx === 5) {
-                eyeCareOn = !eyeCareOn
-                applyEyeCare()
-            } else if (idx === 6) {
-                page = "power"
-                selected = 0
-            } else if (idx === 8) {
-                fromSystem = true
-                page = "monitor"
-                selected = 0
-            } else if (idx === 7) {
-                runToggle(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"])
+            if (settingsTab === 0) {
+                if (idx === 0) {
+                    runToggle(["nmcli", "radio", "wifi", wifiOn ? "off" : "on"])
+                    wifiOn = !wifiOn
+                } else if (idx === 1) {
+                    runToggle(["bluetoothctl", "power", btOn ? "off" : "on"])
+                    btOn = !btOn
+                } else if (idx === 2) {
+                    toggleHotspot()
+                }
+            } else if (settingsTab === 1) {
+                if (idx === 0) {
+                    runToggle(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"])
+                    muted = !muted
+                } else if (idx === 1) {
+                    runToggle(["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"])
+                    micMuted = !micMuted
+                } else if (idx === 3) {
+                    eyeCareOn = !eyeCareOn
+                    applyEyeCare()
+                } else if (idx === 4) {
+                    if (caffeineOn) { cafProc.running = false; caffeineOn = false }
+                    else startCaffeine()
+                }
+            } else if (settingsTab === 2) {
+                if (idx === 0) sysAdjust(0, 1)
+            } else if (settingsTab === 3) {
+                if (idx === 0) root.toggleDarkLight()
+                else if (idx === 1) sysAdjust(1, 1)
+                else if (idx === 2) { fromSystem = true; gotoApp("wallpaper") }
+                else if (idx === 3) {
+                    if (store.adapter.wallEvery > 0) {
+                        store.adapter.lastWallEvery = store.adapter.wallEvery
+                        store.adapter.wallEvery = 0
+                    } else {
+                        store.adapter.wallEvery = store.adapter.lastWallEvery > 0 ? store.adapter.lastWallEvery : 10
+                        wallTimer.restart()
+                    }
+                }
+            } else if (settingsTab === 4) {
+                sysAdjust(idx, 1)
+            } else if (settingsTab === 5) {
+                if (idx === 0) sysAdjust(0, 1)
+                else if (idx >= 1 && idx <= 4) toggleIdle(["dim", "lock", "suspend", "logout"][idx - 1])
             }
         }
         function sysConnect(idx) {
-            if (idx === 0) {
-                page = "wifi"; selected = 0; wifiPassMode = false; netStatus = ""; wifiScan.running = true
-            } else if (idx === 1) {
-                page = "bluetooth"; selected = 0; wifiPassMode = false; netStatus = ""; btScan.running = true; btDiscover.running = true
-            } else if (idx === 2) {
-                page = "hotspot"; selected = 0
-            } else if (idx === 3) {
-                var ni = (powerProfiles.indexOf(powerProfile) + 1) % powerProfiles.length
-                powerProfile = powerProfiles[ni]
-                runToggle(["powerprofilesctl", "set", powerProfile])
-            } else if (idx === 4) {
-                cafDurIdx = (cafDurIdx + 1) % cafDurations.length
-                if (caffeineOn) startCaffeine()
-            } else if (idx === 5) {
-                eyeWarmIdx = (eyeWarmIdx + 1) % eyeWarmths.length
-                if (eyeCareOn) applyEyeCare()
+            if (settingsTab === 0) {
+                if (idx === 0) {
+                    page = "wifi"; selected = 0; wifiPassMode = false; netStatus = ""; wifiScan.running = true
+                } else if (idx === 1) {
+                    page = "bluetooth"; selected = 0; wifiPassMode = false; netStatus = ""; btScan.running = true; btDiscover.running = true
+                } else if (idx === 2) {
+                    page = "hotspot"; selected = 0
+                }
+            } else if (settingsTab === 1) {
+                if (idx === 3) { fromSystem = true; gotoApp("nightLight") }
+                else if (idx === 4) { fromSystem = true; gotoApp("caffeine") }
+            } else if (settingsTab === 2 && idx === 0) {
+                fromSystem = true; gotoApp("powerProfile")
+            } else if (settingsTab === 3) {
+                if (idx === 1) { fromSystem = true; gotoApp("theme") }
+                else if (idx === 2) { fromSystem = true; gotoApp("wallpaper") }
+                else if (idx === 3) { fromSystem = true; gotoApp("wallTimer") }
+            } else if (settingsTab === 4) {
+                var layoutPages = ["type", "placement", "length", "thick", "rounding", "inner", "opacity", "anim"]
+                if (idx >= 0 && idx < layoutPages.length) { fromSystem = true; gotoApp(layoutPages[idx]) }
+            } else if (settingsTab === 5) {
+                var lockPages = ["lockType", "idleDim", "idleLock", "idleSuspend", "idleLogout"]
+                if (idx >= 0 && idx < lockPages.length) { fromSystem = true; gotoApp(lockPages[idx]) }
             }
         }
         function toggleHotspot() {
@@ -1157,7 +1320,13 @@ Scope {
         }
         Connections {
             target: Pipewire.defaultAudioSource ? Pipewire.defaultAudioSource.audio : null
-            function onMutedChanged() { win.micOsd() }
+            function onVolumeChanged() {
+                if (!win.sliding()) win.micPct = win.toVolPct(Pipewire.defaultAudioSource.audio.volume)
+            }
+            function onMutedChanged() {
+                win.micMuted = Pipewire.defaultAudioSource.audio.muted
+                win.micOsd()
+            }
         }
 
         // === Background Processes ===
@@ -1617,20 +1786,20 @@ Scope {
                 } else if (win.page !== "main" && win.items.length > 0) win.selected = (win.selected + 1) % win.items.length
             }
             Keys.onReturnPressed: {
-                if (win.isSystem) win.sysToggle(win.sysIdx)
+                if (win.isSystem) win.sysConnect(win.sysIdx)
                 else if (win.isCapture) win.triggerCapture()
                 else if (win.isMedia) win.mediaCmd(["play-pause"])
                 else win.activate(win.selected)
             }
             Keys.onEnterPressed: {
-                if (win.isSystem) win.sysToggle(win.sysIdx)
+                if (win.isSystem) win.sysConnect(win.sysIdx)
                 else if (win.isCapture) win.triggerCapture()
                 else if (win.isMedia) win.mediaCmd(["play-pause"])
                 else win.activate(win.selected)
             }
             Keys.onSpacePressed: function(event) {
                 if (win.isNotif && (event.modifiers & Qt.ShiftModifier)) win.clearNotifs()
-                else if (win.isSystem) win.sysConnect(win.sysIdx)
+                else if (win.isSystem) win.sysToggle(win.sysIdx)
                 else if (win.isCapture && win.capTab === 1) {
                     if (win.capRecIdx === 0) win.capRecArea = !win.capRecArea
                     else win.capMicOn = !win.capMicOn
@@ -1644,11 +1813,13 @@ Scope {
             }
             Keys.onLeftPressed: {
                 if (win.isMedia) win.mediaCmd(["previous"])
+                else if (win.isSystem) win.sysAdjust(win.sysIdx, -1)
                 else if (win.isCarousel || win.isPreview) win.move(-1)
                 else if (win.page === "main" && win.items.length > 0) win.selected = (win.selected + win.items.length - 1) % win.items.length
             }
             Keys.onRightPressed: {
                 if (win.isMedia) win.mediaCmd(["next"])
+                else if (win.isSystem) win.sysAdjust(win.sysIdx, 1)
                 else if (win.isCarousel || win.isPreview) win.move(1)
                 else if (win.page === "main" && win.items.length > 0) win.selected = (win.selected + 1) % win.items.length
             }
@@ -1686,10 +1857,10 @@ Scope {
             antialiasing: true
             border.width: theme.isBar ? 0 : 1
             border.color: theme.fgA(0.12)
-            topLeftRadius:     theme.isBar ? 0 : ((theme.isFlat && (win.place === "Top"    || win.place === "Left"))  ? 0 : rad)
-            topRightRadius:    theme.isBar ? 0 : ((theme.isFlat && (win.place === "Top"    || win.place === "Right")) ? 0 : rad)
-            bottomLeftRadius:  theme.isBar ? 0 : ((theme.isFlat && (win.place === "Bottom" || win.place === "Left"))  ? 0 : rad)
-            bottomRightRadius: theme.isBar ? 0 : ((theme.isFlat && (win.place === "Bottom" || win.place === "Right")) ? 0 : rad)
+            topLeftRadius:     (theme.isFlat && (win.place === "Top"    || win.place === "Left"))  ? 0 : rad
+            topRightRadius:    (theme.isFlat && (win.place === "Top"    || win.place === "Right")) ? 0 : rad
+            bottomLeftRadius:  (theme.isFlat && (win.place === "Bottom" || win.place === "Left"))  ? 0 : rad
+            bottomRightRadius: (theme.isFlat && (win.place === "Bottom" || win.place === "Right")) ? 0 : rad
 
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Qt.alpha(Qt.tint(theme.pal.bg, theme.fgA(0.07)), theme.op) }
@@ -1808,7 +1979,7 @@ Scope {
                 theme: theme
                 shown: win.expanded && win.page === "main"
                 mainItems: win.mainItems
-                selected: win.selected
+                selected: win.page === "main" ? win.selected : (win.selMemory["main"] !== undefined ? win.selMemory["main"] : 0)
                 onHovered: function(i) { win.selected = i }
                 onActivated: function(i) { win.selected = i; win.activate(i) }
                 onWheeled: function(d) { win.move(d) }
@@ -1918,6 +2089,36 @@ Scope {
                 onClosed: win.expanded = false
             }
 
+            SegmentedTabs {
+                id: notesShelfTabs
+                anchors.top: parent.top
+                anchors.topMargin: 19
+                anchors.right: parent.right
+                anchors.rightMargin: 16
+                z: 2
+                property bool shown: win.isNotes || win.isShelf
+                opacity: shown ? 1 : 0
+                visible: opacity > 0
+                theme: theme
+                current: win.page
+                tabs: [
+                    { t: "Notes", p: "notes" },
+                    { t: "Shelf", p: "shelf" }
+                ]
+                onSelected: function(v) { win.stepTo(v) }
+                Behavior on opacity {
+                    enabled: !win.snap
+                    SequentialAnimation {
+                        PauseAnimation { duration: theme.dur(notesShelfTabs.shown ? 110 : 0) }
+                        NumberAnimation {
+                            duration: theme.tPanel(notesShelfTabs.shown)
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: notesShelfTabs.shown ? theme.curveEnter : theme.curveExit
+                        }
+                    }
+                }
+            }
+
             NotesPage {
                 id: notesPage
                 theme: theme
@@ -1982,35 +2183,62 @@ Scope {
                 onTriggerRequested: win.triggerCapture()
             }
 
-            SystemControlPage {
+            SettingsPage {
+                id: settingsPage
                 theme: theme
                 snap: win.snap
                 shown: win.isSystem
-                sysW: win.sysW
-                sysH: win.sysH
-                sysIdx: win.sysIdx
+                panelW: win.sysW
+                panelH: win.sysH
+                activeTab: win.settingsTab
+                rowIdx: win.sysIdx
+                userName: lock.user
+                avatarPath: lock.avatarPath
                 wifiOn: win.wifiOn
                 wifiSsid: win.wifiSsid
                 btOn: win.btOn
                 btDevice: win.btDevice
                 hotspotOn: win.hotspotOn
                 hotspotSsid: store.adapter.hotspotSsid
+                muted: win.muted
+                volPct: win.volPct
+                micMuted: win.micMuted
+                micPct: win.micPct
+                briPct: win.briPct
+                eyeCareOn: win.eyeCareOn
+                eyeWarmthLabel: win.eyeWarmths[win.eyeWarmIdx].label
+                caffeineOn: win.caffeineOn
+                cafDurationLabel: win.cafDurations[win.cafDurIdx].label
+                lightMode: store.adapter.lightMode
+                paletteName: store.adapter.palette
+                wallpaperName: store.adapter.wallpaper !== "" ? store.adapter.wallpaper.split("/").pop() : ""
+                wallEvery: store.adapter.wallEvery
+                typeName: store.adapter.type
+                placeName: store.adapter.placement
+                lengthVal: win.getVal("length")
+                thickVal: win.getVal("thick")
+                roundingName: store.adapter.rounding
+                innerRoundingName: store.adapter.innerRounding
+                opacityStr: store.adapter.opacity
+                animSpeedName: store.adapter.animSpeed
+                lockTypeName: store.adapter.lockType
+                dimLabel: win.dimDelays[win.idleIdxFor("dim")].label
+                lockLabel: win.lockDelays[win.idleIdxFor("lock")].label
+                suspendLabel: win.suspendDelays[win.idleIdxFor("suspend")].label
+                logoutLabel: win.logoutDelays[win.idleIdxFor("logout")].label
+                monitor: monitorService
                 batPct: win.batPct
                 batCharging: win.batCharging
                 powerProfile: win.powerProfile
-                caffeineOn: win.caffeineOn
-                cafDurationLabel: win.cafDurations[win.cafDurIdx].label
-                eyeCareOn: win.eyeCareOn
-                eyeWarmthLabel: win.eyeWarmths[win.eyeWarmIdx].label
-                muted: win.muted
-                volPct: win.volPct
-                briPct: win.briPct
+                onTabSelected: function(t) { win.settingsTab = t; win.sysIdx = 0 }
                 onRowHovered: function(idx) { win.sysIdx = idx }
-                onRowToggled: function(idx) { win.sysToggle(idx) }
-                onRowConnected: function(idx) { win.sysConnect(idx) }
+                onRowActivated: function(idx) { win.sysToggle(idx) }
+                onRowSecondary: function(idx) { win.sysConnect(idx) }
+                onRowAdjusted: function(idx, d) { win.sysAdjust(idx, d) }
                 onVolumeChanged: function(pct) { win.setVolume(pct) }
-                onMuteToggled: { win.sysToggle(7); win.muted = !win.muted }
+                onMicChanged: function(pct) { win.setMicVolume(pct) }
                 onBrightnessChanged: function(pct) { win.setBrightness(pct) }
+                onBackRequested: win.goBack()
             }
 
             NetworkListPage {

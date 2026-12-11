@@ -24,12 +24,18 @@ Item {
     property real prevTotal: 0
     property real prevRx: 0
     property real prevTx: 0
+    property string kernel: ""
+    property string uptimeText: ""
+    property string diskText: ""
+    property string batHealth: ""
+    property string batPower: ""
 
     onActiveChanged: {
         if (active) {
             prevTime = 0
             prevTotal = 0
             monProc.running = true
+            sysInfoProc.running = true
         }
     }
 
@@ -148,6 +154,33 @@ Item {
         id: monProc
         command: ["sh", "-c", "head -n1 /proc/stat; grep -E '^(MemTotal|MemAvailable):' /proc/meminfo; echo ---NET---; cat /proc/net/dev"]
         stdout: StdioCollector { onStreamFinished: monitor.parseMon(text) }
+    }
+
+    Process {
+        id: sysInfoProc
+        command: ["sh", "-c",
+            "uname -r; "
+            + "awk '{s=int($1); d=int(s/86400); h=int((s%86400)/3600); m=int((s%3600)/60); print (d>0?d\"d \":\"\") h\"h \" m\"m\"}' /proc/uptime; "
+            + "df -h / | awk 'NR==2{print $3\" / \"$2\" (\"$5\")\"}'; "
+            + "b=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n1); "
+            + "if [ -n \"$b\" ]; then "
+            + "  ef=$(cat \"$b/energy_full\" \"$b/charge_full\" 2>/dev/null | head -n1); "
+            + "  ed=$(cat \"$b/energy_full_design\" \"$b/charge_full_design\" 2>/dev/null | head -n1); "
+            + "  if [ -n \"$ef\" ] && [ -n \"$ed\" ] && [ \"$ed\" -gt 0 ] 2>/dev/null; then awk -v a=\"$ef\" -v b=\"$ed\" 'BEGIN{printf \"%d%%\\n\", a*100/b}'; else echo \"\"; fi; "
+            + "  pw=$(cat \"$b/power_now\" 2>/dev/null || echo \"\"); "
+            + "  if [ -n \"$pw\" ] && [ \"$pw\" -gt 0 ] 2>/dev/null; then awk -v p=\"$pw\" 'BEGIN{printf \"%.1f W\\n\", p/1000000}'; else echo \"\"; fi; "
+            + "else echo \"\"; echo \"\"; fi"
+        ]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var lines = text.trim().split("\n")
+                monitor.kernel = lines[0] || ""
+                monitor.uptimeText = lines[1] || ""
+                monitor.diskText = lines[2] || ""
+                monitor.batHealth = lines[3] || ""
+                monitor.batPower = lines[4] || ""
+            }
+        }
     }
 
     Timer {

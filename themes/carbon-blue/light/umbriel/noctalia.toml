@@ -1,0 +1,50 @@
+[colors]
+background = "#f3f2f5FF"
+text_primary = "#1d1b1dFF"
+text_muted = "#3a3a3aFF"
+accent_primary = "#29a3d6FF"
+accent_secondary = "#e6e4e8FF"
+warning = "#2d2a2eFF"
+error = "#d94a59FF"
+insert_hint = "#2d2a2e80"
+backdrop = "#f3f2f5FF"
+
+[colors.border]
+focused = "#29a3d6FF"
+unfocused = "#f3f2f5FF"
+outer = "#ffffffFF"
+
+[colors.overview]
+background_tint = "#ffffff88"
+badge = "#29a3d6FF"
+workspace_background = "#ffffffFF"
+
+[colors.tab_bar]
+background = "#f3f2f5FF"
+text = "#3a3a3aFF"
+active = "#29a3d6FF"
+active_text = "#ffffffFF"
+active_unfocused = "#f3f2f5FF"
+active_unfocused_text = "#1d1b1dFF"
+urgent = "#d94a59FF"
+urgent_text = "#ffffffFF"
+
+[colors.title_bar]
+background = "#f3f2f5FF"
+background_unfocused = "#ffffffFF"
+text = "#1d1b1dFF"
+text_unfocused = "#3a3a3aFF"
+close = "#d94a59FF"
+close_glyph = "#ffffffFF"
+close_glyph_hover = "#ffffffFF"
+maximize = "#29a3d6FF"
+maximize_glyph = "#ffffffFF"
+maximize_glyph_hover = "#ffffffFF"
+minimize = "#e6e4e8FF"
+minimize_glyph = "#2d2a2eFF"
+minimize_glyph_hover = "#2d2a2eFF"
+
+[[window_rule]]
+match.is_scratchpad = true
+border_color_focused = "#2d2a2eFF"
+border_color_unfocused = "#c0bfc0FF"

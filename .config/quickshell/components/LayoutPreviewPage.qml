@@ -133,9 +133,9 @@ Item {
 
                 Component.onCompleted: enterAnim.start()
 
-                Behavior on scale { NumberAnimation { duration: pvPanel.theme.tPop(); easing.type: Easing.BezierSpline; easing.bezierCurve: pvPanel.theme.curveBounce } }
-                Behavior on color { ColorAnimation { duration: pvPanel.theme.tHover(); easing.type: Easing.OutCubic } }
-                Behavior on border.color { ColorAnimation { duration: pvPanel.theme.tHover(); easing.type: Easing.OutCubic } }
+                Behavior on scale { enabled: pvPanel.opacity === 1; NumberAnimation { duration: pvPanel.theme.tPop(); easing.type: Easing.BezierSpline; easing.bezierCurve: pvPanel.theme.curveBounce } }
+                Behavior on color { enabled: pvPanel.opacity === 1; ColorAnimation { duration: pvPanel.theme.tHover(); easing.type: Easing.OutCubic } }
+                Behavior on border.color { enabled: pvPanel.opacity === 1; ColorAnimation { duration: pvPanel.theme.tHover(); easing.type: Easing.OutCubic } }
 
                 SequentialAnimation {
                     id: enterAnim

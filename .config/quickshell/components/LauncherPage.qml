@@ -81,7 +81,7 @@ Item {
                 color: row.index === launcherPage.selected ? launcherPage.theme.acA(0.15) : "transparent"
                 border.width: 1
                 border.color: row.index === launcherPage.selected ? launcherPage.theme.acA(0.55) : "transparent"
-                Behavior on color { ColorAnimation { duration: launcherPage.theme.tHover(); easing.type: Easing.OutCubic } }
+                Behavior on color { enabled: launcherPage.opacity === 1; ColorAnimation { duration: launcherPage.theme.tHover(); easing.type: Easing.OutCubic } }
 
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
