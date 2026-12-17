@@ -24,6 +24,6 @@
     "soundsEnabled": true,
     "type": "Pill",
     "wallDir": "~/.config/quickshell/wallpaper",
-    "wallEvery": 5,
+    "wallEvery": 0,
     "wallpaper": ""
 }
