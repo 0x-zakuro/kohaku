@@ -1,0 +1,16 @@
+[catalog.gnome-text-editor]
+name = "GNOME Text Editor"
+category = "editor"
+
+# GtkSourceView 5 style schemes are picked up from the user data directory.
+# "Kohaku" is the light scheme; GNOME Text Editor swaps to "Kohaku Dark"
+# automatically when the style variant follows the system.
+[templates.gnome_text_editor]
+input_path  = "kohaku.xml"
+output_path = "$XDG_DATA_HOME/gtksourceview-5/styles/kohaku.xml"
+index       = 0
+
+[templates.gnome_text_editor_dark]
+input_path  = "kohaku-dark.xml"
+output_path = "$XDG_DATA_HOME/gtksourceview-5/styles/kohaku-dark.xml"
+index       = 1

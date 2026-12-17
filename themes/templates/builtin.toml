@@ -1,0 +1,1020 @@
+[config]
+
+[catalog.alacritty]
+name = "Alacritty"
+category = "terminal"
+documentation_url = "https://docs.noctalia.dev/noctalia/theming/app-theming/#built-in-templates"
+
+[catalog.btop]
+name = "Btop"
+category = "misc"
+documentation_url = "https://docs.noctalia.dev/noctalia/theming/app-theming/#built-in-templates"
+
+[catalog.cava]
+name = "Cava"
+category = "audio"
+documentation_url = "https://docs.noctalia.dev/noctalia/theming/app-theming/#built-in-templates"
+
+[catalog.emacs]
+name = "Emacs"
+category = "editor"
+documentation_url = "https://docs.noctalia.dev/noctalia/templates/official/emacs/"
+
+[catalog.foot]
+name = "Foot"
+category = "terminal"
+documentation_url = "https://docs.noctalia.dev/noctalia/theming/app-theming/#built-in-templates"
+
+[catalog.ghostty]
+name = "Ghostty"
+category = "terminal"
+documentation_url = "https://docs.noctalia.dev/noctalia/theming/app-theming/#built-in-templates"
+
+[catalog.gtk3]
+name = "GTK 3"
+category = "system"
+documentation_url = "https://docs.noctalia.dev/noctalia/templates/official/gtk-qt/#gtk-34-applications"
+
+[catalog.gtk4]
+name = "GTK 4"
+category = "system"
+documentation_url = "https://docs.noctalia.dev/noctalia/templates/official/gtk-qt/#gtk-34-applications"
+
+[catalog.helix]
+name = "Helix"
+category = "editor"
+documentation_url = "https://docs.noctalia.dev/noctalia/theming/app-theming/#built-in-templates"
+
+[catalog.kcolorscheme]
+name = "KColorScheme"
+category = "system"
+documentation_url = "https://docs.noctalia.dev/noctalia/templates/official/gtk-qt/#kde-plasma-kcolorscheme"
+
+[catalog.kitty]
+name = "Kitty"
+category = "terminal"
+documentation_url = "https://docs.noctalia.dev/noctalia/theming/app-theming/#built-in-templates"
+
+[catalog.labwc]
+name = "Labwc"
+category = "compositor"
+documentation_url = "https://docs.noctalia.dev/noctalia/theming/app-theming/#built-in-templates"
+
+[catalog.luciole]
+name = "Luciole"
+category = "misc"
+documentation_url = "https://docs.noctalia.dev/noctalia/templates/official/luciole/"
+
+[catalog.niri]
+name = "Niri"
+category = "compositor"
+documentation_url = "https://docs.noctalia.dev/noctalia/theming/app-theming/#built-in-templates"
+
+[catalog.hyprland]
+name = "Hyprland"
+category = "compositor"
+documentation_url = "https://docs.noctalia.dev/noctalia/theming/app-theming/#built-in-templates"
+
+[catalog.mango]
+name = "Mango"
+category = "compositor"
+documentation_url = "https://docs.noctalia.dev/noctalia/templates/official/mango/"
+
+[catalog.qt]
+name = "Qt"
+category = "system"
+documentation_url = "https://docs.noctalia.dev/noctalia/templates/official/gtk-qt/#qt-applications"
+
+[catalog.scroll]
+name = "Scroll"
+category = "compositor"
+documentation_url = "https://docs.noctalia.dev/noctalia/theming/app-theming/#built-in-templates"
+
+[catalog.sway]
+name = "Sway"
+category = "compositor"
+documentation_url = "https://docs.noctalia.dev/noctalia/theming/app-theming/#built-in-templates"
+
+[catalog.umbriel]
+name = "Umbriel"
+category = "compositor"
+documentation_url = "https://docs.noctalia.dev/noctalia/templates/official/umbriel/"
+
+[catalog.wezterm]
+name = "Wezterm"
+category = "terminal"
+documentation_url = "https://docs.noctalia.dev/noctalia/theming/app-theming/#built-in-templates"
+
+[templates.alacritty]
+input_path = "./alacritty/alacritty.toml"
+output_path = "$XDG_CONFIG_HOME/alacritty/themes/kohaku.toml"
+post_hook = "bash '{{ config_dir }}/alacritty/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/alacritty/undo.sh'"
+
+[templates.btop]
+input_path = "./btop/btop.theme"
+output_path = "$XDG_CONFIG_HOME/btop/themes/kohaku.theme"
+post_hook = "bash '{{ config_dir }}/btop/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/btop/undo.sh'"
+
+[templates.cava]
+input_path = "./cava/cava.ini"
+output_path = "$XDG_CONFIG_HOME/cava/themes/kohaku"
+post_hook = "bash '{{ config_dir }}/cava/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/cava/undo.sh'"
+
+[templates.emacs]
+input_path = "./emacs/emacs.el"
+output_path_dynamic = "bash '{{ config_dir }}/emacs/output-path.sh'"
+post_hook = "bash '{{ config_dir }}/emacs/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/emacs/undo.sh'"
+
+[templates.foot]
+input_path = "./foot/foot"
+output_path = "$XDG_CONFIG_HOME/foot/themes/kohaku"
+post_hook = "bash '{{ config_dir }}/foot/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/foot/undo.sh'"
+
+[templates.ghostty]
+input_path = "./ghostty/ghostty"
+output_path = "$XDG_CONFIG_HOME/ghostty/themes/kohaku"
+post_hook = "bash '{{ config_dir }}/ghostty/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/ghostty/undo.sh'"
+
+[templates.gtk3]
+input_path = "./gtk/gtk3.css"
+output_path = "$XDG_CONFIG_HOME/gtk-3.0/kohaku.css"
+# gtk3 and gtk4 drive the same apply.sh, which rewrites both gtk.css files: keep the two
+# invocations from overlapping.
+post_hook = "bash '{{ config_dir }}/gtk/apply.sh' {{ mode }}"
+hook_async = false
+undo_hook = "bash '{{ config_dir }}/gtk/undo-gtk3.sh'"
+
+[templates.gtk4]
+input_path = "./gtk/gtk4.css"
+output_path = "$XDG_CONFIG_HOME/gtk-4.0/kohaku.css"
+post_hook = "bash '{{ config_dir }}/gtk/apply.sh' {{ mode }}"
+hook_async = false
+undo_hook = "bash '{{ config_dir }}/gtk/undo-gtk4.sh'"
+
+[templates.helix]
+input_path = "./helix/helix.toml"
+output_path = "$XDG_CONFIG_HOME/helix/themes/kohaku.toml"
+post_hook = "bash '{{ config_dir }}/helix/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/helix/undo.sh'"
+
+[templates.kcolorscheme]
+input_path = "./kde/kcolorscheme.colors"
+output_path = "$XDG_DATA_HOME/color-schemes/kohaku.colors"
+post_action = "kde-color-scheme"
+undo_hook = "bash '{{ config_dir }}/kde/undo.sh'"
+
+[templates.kitty]
+input_path = "./kitty/kitty.conf"
+output_path = "$XDG_CONFIG_HOME/kitty/themes/kohaku.conf"
+post_hook = "bash '{{ config_dir }}/kitty/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/kitty/undo.sh'"
+
+[templates.labwc]
+input_path = "./labwc/labwc.conf"
+output_path = "$XDG_CONFIG_HOME/labwc/kohaku.conf"
+post_hook = "bash '{{ config_dir }}/labwc/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/labwc/undo.sh'"
+
+[templates.luciole]
+input_path = "./luciole/colors.toml"
+output_path = "$XDG_CONFIG_HOME/luciole/colors.toml"
+undo_hook = "bash '{{ config_dir }}/luciole/undo.sh'"
+
+[templates.niri]
+input_path = "./niri/niri.kdl"
+output_path_dynamic = "bash '{{ config_dir }}/niri/apply.sh' output"
+post_hook = "bash '{{ config_dir }}/niri/apply.sh' apply"
+undo_hook = "bash '{{ config_dir }}/niri/undo.sh'"
+
+[templates.hyprland]
+input_path_dynamic = "bash '{{ config_dir }}/hyprland/apply.sh' input"
+output_path_dynamic = "bash '{{ config_dir }}/hyprland/apply.sh' output"
+post_hook = "bash '{{ config_dir }}/hyprland/apply.sh' apply"
+undo_hook = "bash '{{ config_dir }}/hyprland/undo.sh'"
+
+[templates.mango]
+input_path = "./mango/mango.conf"
+output_path = "$XDG_CONFIG_HOME/mango/kohaku.conf"
+post_hook = "bash '{{ config_dir }}/mango/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/mango/undo.sh'"
+
+[templates.qt]
+input_path = "./qt/qtct.conf"
+output_path = ["$XDG_CONFIG_HOME/qt5ct/colors/kohaku.conf", "$XDG_CONFIG_HOME/qt6ct/colors/kohaku.conf"]
+undo_hook = "bash '{{ config_dir }}/qt/undo.sh'"
+
+[templates.scroll]
+input_path = "./scroll/scroll"
+output_path = "$XDG_CONFIG_HOME/scroll/kohaku"
+post_hook = "bash '{{ config_dir }}/scroll/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/scroll/undo.sh'"
+
+[templates.sway]
+input_path = "./sway/sway"
+output_path = "$XDG_CONFIG_HOME/sway/kohaku"
+post_hook = "bash '{{ config_dir }}/sway/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/sway/undo.sh'"
+
+[templates.umbriel]
+input_path = "./umbriel/umbriel.toml"
+output_path = "$XDG_CONFIG_HOME/umbriel/kohaku.toml"
+post_hook = "bash '{{ config_dir }}/umbriel/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/umbriel/undo.sh'"
+
+[templates.wezterm]
+input_path = "./wezterm/wezterm.toml"
+output_path = "$XDG_CONFIG_HOME/wezterm/colors/Kohaku.toml"
+post_hook = "bash '{{ config_dir }}/wezterm/apply.sh'"
+undo_hook = "bash '{{ config_dir }}/wezterm/undo.sh'"
+
+# === Community Templates ===
+
+[templates.antigravity]
+input_path = "./antigravity/antigravity.json"
+output_path = "~/.gemini/config/theme.json"
+
+[templates.bat]
+input_path = "./bat/bat.tmTheme"
+output_path = "$XDG_CONFIG_HOME/bat/themes/kohaku.tmTheme"
+
+[templates.rio]
+input_path = "./beer/beer.toml"
+output_path = "$XDG_CONFIG_HOME/beer/beer.d/kohaku.toml"
+
+[templates.betterbird]
+input_path = "./betterbird/kohaku.css"
+output_path = "$XDG_CACHE_HOME/kohaku/betterbird/kohaku.css"
+
+[templates.blender]
+input_path = "./blender/blender_theme.py"
+output_path = "~/.cache/kohaku/blender_theme_rendered.py"
+
+[templates.blender-flatpak]
+input_path = "./blender/blender_theme.py"
+output_path = "~/.cache/kohaku/blender_theme_rendered.py"
+
+[templates.brave]
+input_path = "./brave/manifest.json"
+output_path = "$XDG_CACHE_HOME/kohaku/brave-theme/manifest.json"
+
+[templates.brave-origin]
+input_path = "./brave-origin/manifest.json"
+output_path = "$XDG_CACHE_HOME/kohaku/brave-origin-theme/manifest.json"
+
+[templates.calibre]
+input_path = "./calibre/palette.json"
+output_path = "$XDG_CACHE_HOME/kohaku/calibre/palette.json"
+
+[templates.codex]
+input_path = "./codex/codex.tmTheme"
+output_path = "~/.codex/themes/kohaku.tmTheme"
+
+[templates.cosmic]
+input_path = "./cosmic/cosmic-colors"
+output_path = "$XDG_CACHE_HOME/kohaku/cosmic-palette"
+
+[templates.cressida]
+input_path = "./cressida/cressida.toml"
+output_path = ["$XDG_CONFIG_HOME/cressida/themes/kohaku.toml", "~/.var/app/dev.lysec.Cressida/config/cressida/themes/kohaku.toml"]
+
+[templates.darktable]
+input_path = "./darktable/kohaku.css"
+output_path = "~/.config/darktable/themes/kohaku.css"
+
+[templates.darktable-flatpak]
+input_path = "./darktable/kohaku-flatpak.css"
+output_path = "~/.var/app/org.darktable.Darktable/config/darktable/themes/kohaku.css"
+
+[templates.discord_midnight_vesktop]
+input_path = "./discord/discord-midnight.css"
+output_path = "$XDG_CONFIG_HOME/vesktop/themes/kohaku.theme.css"
+
+[templates.discord_material_vesktop]
+input_path = "./discord/discord-material.css"
+output_path = "$XDG_CONFIG_HOME/vesktop/themes/kohaku-material.theme.css"
+
+[templates.discord_system24_vesktop]
+input_path = "./discord/discord-system24.css"
+output_path = "$XDG_CONFIG_HOME/vesktop/themes/discord-system24.css"
+
+[templates.discord_midnight_vesktop_flatpak]
+input_path = "./discord/discord-midnight.css"
+output_path = "~/.var/app/dev.vencord.Vesktop/config/vesktop/themes/kohaku.theme.css"
+
+[templates.discord_material_vesktop_flatpak]
+input_path = "./discord/discord-material.css"
+output_path = "~/.var/app/dev.vencord.Vesktop/config/vesktop/themes/kohaku-material.theme.css"
+
+[templates.discord_system24_vesktop_flatpak]
+input_path = "./discord/discord-system24.css"
+output_path = "~/.var/app/dev.vencord.Vesktop/config/vesktop/themes/discord-system24.css"
+
+[templates.discord_midnight_webcord]
+input_path = "./discord/discord-midnight.css"
+output_path = "$XDG_CONFIG_HOME/webcord/themes/kohaku.theme.css"
+
+[templates.discord_material_webcord]
+input_path = "./discord/discord-material.css"
+output_path = "$XDG_CONFIG_HOME/webcord/themes/kohaku-material.theme.css"
+
+[templates.discord_system24_webcord]
+input_path = "./discord/discord-system24.css"
+output_path = "$XDG_CONFIG_HOME/webcord/themes/discord-system24.css"
+
+[templates.discord_midnight_legcord]
+input_path = "./discord/discord-midnight.css"
+output_path = "$XDG_CONFIG_HOME/legcord/themes/kohaku.theme.css"
+
+[templates.discord_material_legcord]
+input_path = "./discord/discord-material.css"
+output_path = "$XDG_CONFIG_HOME/legcord/themes/kohaku-material.theme.css"
+
+[templates.discord_system24_legcord]
+input_path = "./discord/discord-system24.css"
+output_path = "$XDG_CONFIG_HOME/legcord/themes/discord-system24.css"
+
+[templates.discord_midnight_equibop]
+input_path = "./discord/discord-midnight.css"
+output_path = "$XDG_CONFIG_HOME/equibop/themes/kohaku.theme.css"
+
+[templates.discord_material_equibop]
+input_path = "./discord/discord-material.css"
+output_path = "$XDG_CONFIG_HOME/equibop/themes/kohaku-material.theme.css"
+
+[templates.discord_system24_equibop]
+input_path = "./discord/discord-system24.css"
+output_path = "$XDG_CONFIG_HOME/equibop/themes/discord-system24.css"
+
+[templates.discord_midnight_equicord]
+input_path = "./discord/discord-midnight.css"
+output_path = "$XDG_CONFIG_HOME/Equicord/themes/kohaku.theme.css"
+
+[templates.discord_material_equicord]
+input_path = "./discord/discord-material.css"
+output_path = "$XDG_CONFIG_HOME/Equicord/themes/kohaku-material.theme.css"
+
+[templates.discord_system24_equicord]
+input_path = "./discord/discord-system24.css"
+output_path = "$XDG_CONFIG_HOME/Equicord/themes/discord-system24.css"
+
+[templates.discord_midnight_lightcord]
+input_path = "./discord/discord-midnight.css"
+output_path = "$XDG_CONFIG_HOME/lightcord/themes/kohaku.theme.css"
+
+[templates.discord_material_lightcord]
+input_path = "./discord/discord-material.css"
+output_path = "$XDG_CONFIG_HOME/lightcord/themes/kohaku-material.theme.css"
+
+[templates.discord_system24_lightcord]
+input_path = "./discord/discord-system24.css"
+output_path = "$XDG_CONFIG_HOME/lightcord/themes/discord-system24.css"
+
+[templates.discord_midnight_dorion]
+input_path = "./discord/discord-midnight.css"
+output_path = "$XDG_CONFIG_HOME/dorion/themes/kohaku.theme.css"
+
+[templates.discord_material_dorion]
+input_path = "./discord/discord-material.css"
+output_path = "$XDG_CONFIG_HOME/dorion/themes/kohaku-material.theme.css"
+
+[templates.discord_system24_dorion]
+input_path = "./discord/discord-system24.css"
+output_path = "$XDG_CONFIG_HOME/dorion/themes/discord-system24.css"
+
+[templates.discord_midnight_vencord]
+input_path = "./discord/discord-midnight.css"
+output_path = "$XDG_CONFIG_HOME/Vencord/themes/kohaku.theme.css"
+
+[templates.discord_material_vencord]
+input_path = "./discord/discord-material.css"
+output_path = "$XDG_CONFIG_HOME/Vencord/themes/kohaku-material.theme.css"
+
+[templates.discord_system24_vencord]
+input_path = "./discord/discord-system24.css"
+output_path = "$XDG_CONFIG_HOME/Vencord/themes/discord-system24.css"
+
+[templates.discord_midnight_vencord_flatpak]
+input_path = "./discord/discord-midnight.css"
+output_path = "~/.var/app/com.discordapp.Discord/config/Vencord/themes/kohaku.theme.css"
+
+[templates.discord_material_vencord_flatpak]
+input_path = "./discord/discord-material.css"
+output_path = "~/.var/app/com.discordapp.Discord/config/Vencord/themes/kohaku-material.theme.css"
+
+[templates.discord_system24_vencord_flatpak]
+input_path = "./discord/discord-system24.css"
+output_path = "~/.var/app/com.discordapp.Discord/config/Vencord/themes/discord-system24.css"
+
+[templates.discord_midnight_betterdiscord]
+input_path = "./discord/discord-midnight.css"
+output_path = "$XDG_CONFIG_HOME/BetterDiscord/themes/kohaku.theme.css"
+
+[templates.discord_material_betterdiscord]
+input_path = "./discord/discord-material.css"
+output_path = "$XDG_CONFIG_HOME/BetterDiscord/themes/kohaku-material.theme.css"
+
+[templates.discord_system24_betterdiscord]
+input_path = "./discord/discord-system24.css"
+output_path = "$XDG_CONFIG_HOME/BetterDiscord/themes/discord-system24.css"
+
+[templates.driftwm]
+input_path = "./driftwm/driftwm-colors"
+output_path = "$XDG_CACHE_HOME/kohaku-driftwm-colors"
+
+[templates.dux-icons-color]
+input_path = "./dux-icons-color/dux-icons.json"
+output_path = "$XDG_CACHE_HOME/dux-icons/kohaku-palette.json"
+
+[templates.dux-icons-standard]
+input_path = "./dux-icons-standard/dux-icons.json"
+output_path = "$XDG_CACHE_HOME/dux-icons/kohaku-palette.json"
+
+[templates.eza]
+input_path = "./eza/theme.yml"
+output_path = "$XDG_CONFIG_HOME/eza/theme.yml"
+
+[templates.fastfetch]
+input_path = "./fastfetch/fastfetch-colors.jsonc"
+output_path = "$XDG_CONFIG_HOME/fastfetch/themes/kohaku.jsonc"
+
+[templates.fcitx5]
+input_path = "./fcitx5/theme.conf"
+output_path = "$XDG_DATA_HOME/fcitx5/themes/kohaku/theme.conf"
+
+[templates.feishin]
+input_path = "./feishin/custom.css"
+output_path = "$XDG_CONFIG_HOME/feishin/custom.css"
+
+[templates.feishin-flatpak]
+input_path = "./feishin/custom.css"
+output_path = "~/.var/app/org.jeffvli.feishin/config/feishin/custom.css"
+
+[templates.flea]
+input_path = "./flea/flea.toml"
+output_path = "$XDG_STATE_HOME/omarchy/current/theme/colors.toml"
+
+[templates.fuzzel]
+input_path = "./fuzzel/fuzzel.conf"
+output_path = "$XDG_CONFIG_HOME/fuzzel/themes/kohaku"
+
+[templates.fzf_bash]
+input_path = "./fzf/fzf.sh"
+output_path = "$XDG_CONFIG_HOME/fzf/themes/kohaku.sh"
+
+[templates.fzf_fish]
+input_path = "./fzf/fzf.fish"
+output_path = "$XDG_CONFIG_HOME/fzf/themes/kohaku.fish"
+
+[templates.gimp]
+input_path = "./gimp/gimp.css"
+output_path = "~/.config/GIMP/3.2/gimp.css"
+
+[templates.gimp-flatpak]
+input_path = "./gimp/gimp.css"
+output_path = "~/.var/app/org.gimp.GIMP/config/GIMP/3.2/gimp.css"
+
+[templates.glow]
+input_path = "./glow/glow.json"
+output_path = "$XDG_CONFIG_HOME/glow/kohaku.json"
+
+[templates.gnome_text_editor]
+input_path = "./gnome-text-editor/kohaku.xml"
+output_path = "$XDG_DATA_HOME/gtksourceview-5/styles/kohaku.xml"
+
+[templates.gnome_text_editor_dark]
+input_path = "./gnome-text-editor/kohaku-dark.xml"
+output_path = "$XDG_DATA_HOME/gtksourceview-5/styles/kohaku-dark.xml"
+
+[templates.gruvbox_plus_icons]
+input_path = "./gruvbox-plus-icons/colors"
+output_path = "colors-final"
+
+[templates.halloy]
+input_path = "./halloy/halloy.toml"
+output_path = "$XDG_CONFIG_HOME/halloy/themes/kohaku.toml"
+
+[templates.herdr]
+input_path = "./herdr/herdr-colors.toml"
+output_path = "$XDG_CONFIG_HOME/herdr/kohaku-colors.toml"
+
+[templates.herdr-app]
+input_path = "./herdr-app/kohaku.json"
+output_path = "$XDG_CONFIG_HOME/herdr-app/themes/kohaku.json"
+
+[templates.heroiclauncher]
+input_path = "./heroiclauncher/heroic.css"
+output_path = "$XDG_CONFIG_HOME/heroic/themes/matugen.css"
+
+[templates.heroiclauncher-flatpak]
+input_path = "./heroiclauncher/heroic.css"
+output_path = "~/.var/app/com.heroicgameslauncher.hgl/config/heroic/themes/matugen.css"
+
+[templates.hyprfm]
+input_path = "./hyprfm/hyprfm.toml"
+output_path = "$XDG_CONFIG_HOME/hyprfm/themes/kohaku.toml"
+
+[templates.hyprtoolkit]
+input_path = "./hyprtoolkit/hyprtoolkit.conf"
+output_path = "$XDG_CONFIG_HOME/hypr/hyprtoolkit.conf"
+
+[templates.iamb]
+input_path = "./iamb/iamb.toml"
+output_path = "$XDG_CONFIG_HOME/iamb/themes/kohaku.toml"
+
+[templates.ibus]
+input_path = "./ibus/gtk.css"
+output_path = "$XDG_DATA_HOME/themes/kohaku-ibus/gtk-3.0/gtk.css"
+
+[templates.inkscape]
+input_path = "./inkscape/user.css"
+output_path = "~/.config/inkscape/ui/user.css"
+
+[templates.inkscape-flatpak]
+input_path = "./inkscape/user.css"
+output_path = "~/.var/app/org.inkscape.Inkscape/config/inkscape/ui/user.css"
+
+[templates.jay]
+input_path = "./jay/jay.toml"
+output_path = "$XDG_CACHE_HOME/kohaku/templates/jay-theme.toml"
+
+[templates.karere]
+input_path = "./karere/karere.css"
+output_path = "$XDG_CONFIG_HOME/io.github.tobagin.karere/user.css"
+
+[templates.karere-flatpak]
+input_path = "./karere/karere.css"
+output_path = "~/.var/app/io.github.tobagin.karere/config/io.github.tobagin.karere/user.css"
+
+[templates.konsole]
+input_path = "./konsole/kohaku.colorscheme"
+output_path = "$XDG_DATA_HOME/konsole/kohaku.colorscheme"
+
+[templates.lazydocker]
+input_path = "./lazydocker/lazydocker.yml"
+output_path = "$XDG_CONFIG_HOME/lazydocker/themes/kohaku.yml"
+
+[templates.lazygit]
+input_path = "./lazygit/lazygit.yml"
+output_path = "$XDG_CONFIG_HOME/lazygit/themes/kohaku.yml"
+
+[templates.lazyvim]
+input_path = "./lazyvim/kohaku.lua"
+output_path = "$XDG_CONFIG_HOME/nvim/colors/kohaku.lua"
+
+[templates.libreoffice]
+input_path = "./libreoffice/Theme_Colors.xcu"
+output_path = "$XDG_STATE_HOME/kohaku/libreoffice-theme-staging/Theme_Colors.xcu"
+
+[templates.lsd]
+input_path = "./lsd/colors.yaml"
+output_path = "$XDG_CONFIG_HOME/lsd/colors.yaml"
+
+[templates.mailspring_package]
+input_path = "./mailspring/package.json"
+output_path = "$XDG_CONFIG_HOME/Mailspring/packages/kohaku/package.json"
+
+[templates.mailspring_variables]
+input_path = "./mailspring/ui-variables.less"
+output_path = "$XDG_CONFIG_HOME/Mailspring/packages/kohaku/styles/ui-variables.less"
+
+[templates.mailspring_package_flatpak]
+input_path = "./mailspring/package.json"
+output_path = "~/.var/app/com.getmailspring.Mailspring/config/Mailspring/packages/kohaku/package.json"
+
+[templates.mailspring_variables_flatpak]
+input_path = "./mailspring/ui-variables.less"
+output_path = "~/.var/app/com.getmailspring.Mailspring/config/Mailspring/packages/kohaku/styles/ui-variables.less"
+
+[templates.meiro]
+input_path = "./meiro/colors.json"
+output_path = "$XDG_CONFIG_HOME/Meiro/colors.json"
+
+[templates.meiro-flatpak]
+input_path = "./meiro/colors.json"
+output_path = "~/.var/app/com.elianiva.meiro/config/Meiro/colors.json"
+
+[templates.micro]
+input_path = "./micro/kohaku.micro"
+output_path = "$XDG_CONFIG_HOME/micro/colorschemes/kohaku.micro"
+
+[templates.musescore]
+input_path = "./musescore/MuseScore4.ini"
+output_path = "$XDG_CONFIG_HOME/MuseScore/kohaku.ini"
+
+[templates.nchat]
+input_path = "./nchat/color.conf"
+output_path = "$XDG_CONFIG_HOME/nchat/color.conf"
+
+[templates.nvim-base16]
+input_path = "./neovim/matugen-template.lua"
+output_path = "$XDG_CONFIG_HOME/nvim/lua/matugen.lua"
+
+[templates.nordend]
+input_path = "./nordend/colors.toml"
+output_path = "$XDG_CONFIG_HOME/nordend/colors.toml"
+
+[templates.obs]
+input_path = "./obs/matugen.obt"
+output_path = "$XDG_CONFIG_HOME/obs-studio/themes/matugen.obt"
+
+[templates.oh-my-posh]
+input_path = "./oh-my-posh/palette.json"
+output_path = "$XDG_CONFIG_HOME/oh-my-posh/kohaku-palette.json"
+
+[templates.opencode]
+input_path = "./opencode/opencode.json"
+output_path = "$XDG_CONFIG_HOME/opencode/themes/matugen.json"
+
+[templates.openmeters]
+input_path = "./openmeters/openmeters.json"
+output_path = "$XDG_CONFIG_HOME/openmeters/themes/kohaku.json"
+
+[templates.pandora-launcher]
+input_path = "./pandora-launcher/pandora-launcher.json"
+output_path = "$XDG_DATA_HOME/PandoraLauncher/themes/kohaku.json"
+
+[templates.papirus_icons]
+input_path = "./papirus-icons/colors"
+output_path = "colors-final"
+
+[templates.paseo]
+input_path = "./paseo/palette.json.template"
+output_path = "$XDG_STATE_HOME/kohaku-paseo/palette.json"
+
+[templates.pear-desktop]
+input_path = "./pear-desktop/pearColors.css"
+output_path = "$XDG_CONFIG_HOME/YouTube Music/kohaku.css"
+
+[templates.pi-agent]
+input_path = "./pi-agent/pi-theme.json"
+output_path = "~/.pi/agent/themes/kohaku.json"
+
+[templates.prismlauncher]
+input_path = "./prismlauncher/prismlauncher.json"
+output_path = "$XDG_DATA_HOME/PrismLauncher/themes/Matugen/theme.json"
+
+[templates.prismlauncher_flatpak]
+input_path = "./prismlauncher/prismlauncher.json"
+output_path = "~/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/themes/Matugen/theme.json"
+
+[templates.pywalfox]
+input_path = "./pywalfox/pywalfox.json"
+output_path = "$XDG_CACHE_HOME/wal/colors.json"
+
+[templates.qbittorrent]
+input_path = "./qbittorrent/config.json"
+output_path = "$XDG_DATA_HOME/kohaku/qbittorrent/config.json"
+
+[templates.qbittorrent-stylesheet]
+input_path = "./qbittorrent/stylesheet.qss"
+output_path = "$XDG_DATA_HOME/kohaku/qbittorrent/stylesheet.qss"
+
+[templates.qbittorrent-flatpak]
+input_path = "./qbittorrent/config.json"
+output_path = "~/.var/app/org.qbittorrent.qBittorrent/data/kohaku/qbittorrent/config.json"
+
+[templates.qbittorrent-flatpak-stylesheet]
+input_path = "./qbittorrent/stylesheet.qss"
+output_path = "~/.var/app/org.qbittorrent.qBittorrent/data/kohaku/qbittorrent/stylesheet.qss"
+
+[templates.qutebrowser]
+input_path = "./qutebrowser/template.py"
+output_path = "$XDG_CONFIG_HOME/qutebrowser/kohaku/colors.py"
+
+[templates.ratune]
+input_path = "./ratune/ratune.toml"
+output_path = "$XDG_CONFIG_HOME/ratune/theme.generated.toml"
+
+[templates.rawmakase]
+input_path = "./rawmakase/Kohaku.json"
+output_path = "$XDG_DATA_HOME/rawmakase/themes/Kohaku.json"
+
+[templates.retch]
+input_path = "./retch/retch.toml"
+output_path = "$XDG_CONFIG_HOME/retch/themes/kohaku.toml"
+
+[templates.rhun]
+input_path = "./rhun/rhun.theme"
+output_path = "$XDG_CONFIG_HOME/rhun/themes/kohaku.theme"
+
+[templates.rofi]
+input_path = "./rofi/rofi.rasi"
+output_path = "$XDG_CONFIG_HOME/rofi/kohaku.rasi"
+
+[templates.rummage]
+input_path = "./rummage/colors.toml"
+output_path = "$XDG_CONFIG_HOME/rummage/colors.toml"
+
+[templates.sable]
+input_path = "./sable/sable.css"
+output_path = "$XDG_CACHE_HOME/kohaku/sable/kohaku.sable.css"
+
+[templates.seanime]
+input_path = "./seanime/palette.css"
+output_path = "$XDG_STATE_HOME/kohaku/seanime/palette.css"
+
+[templates.senpai]
+input_path = "./senpai/senpai-colors.scfg"
+output_path = "$XDG_CONFIG_HOME/senpai/themes/kohaku.scfg"
+
+[templates.serein]
+input_path = "./serein/colors.json"
+output_path = "$XDG_DATA_HOME/serein/extensions/themes/kohaku/package.json"
+
+[templates.serein-flatpak]
+input_path = "./serein/colors.json"
+output_path = "~/.var/app/cz.viceverse.serein/data/serein/extensions/themes/kohaku/package.json"
+
+[templates.sidra]
+input_path = "./sidra/sidra-theme.json"
+output_path = "$XDG_CONFIG_HOME/Sidra/custom-theme.json"
+
+[templates.sioyek]
+input_path = "./sioyek/sioyek.config"
+output_path = "$XDG_CONFIG_HOME/sioyek/themes/kohaku.config"
+
+[templates.siyuan]
+input_path = "./siyuan/siyuan.css"
+output_path = "~/Documents/SiYuan/conf/appearance/themes/kohaku-siyuan/theme.css"
+
+[templates.siyuan-home]
+input_path = "./siyuan/siyuan.css"
+output_path = "~/SiYuan/conf/appearance/themes/kohaku-siyuan/theme.css"
+
+[templates.siyuan-dot]
+input_path = "./siyuan/siyuan.css"
+output_path = "~/.siyuan/conf/appearance/themes/kohaku-siyuan/theme.css"
+
+[templates.slick]
+input_path = "./slick/theme.json"
+output_path = "$XDG_CONFIG_HOME/slick/slick/kohaku-theme.json"
+
+[templates.snappy-switcher]
+input_path = "./snappy-switcher/kohaku.ini"
+output_path = "$XDG_CONFIG_HOME/snappy-switcher/themes/kohaku.ini"
+
+[templates.sone]
+input_path = "./sone/theme.json"
+output_path = "$XDG_CONFIG_HOME/sone/theme.json"
+
+[templates.sone-flatpak]
+input_path = "./sone/theme.json"
+output_path = "~/.var/app/io.github.lullabyX.sone/config/sone/theme.json"
+
+[templates.sone-snap]
+input_path = "./sone/theme.json"
+output_path = "~/snap/sone/current/.config/sone/theme.json"
+
+[templates.sonora]
+input_path = "./sonora/sonora.json"
+output_path = "$XDG_CONFIG_HOME/sonora/themes/kohaku.json"
+
+[templates.sonora-flatpak]
+input_path = "./sonora/sonora.json"
+output_path = "~/.var/app/io.github.nolight132.sonora/config/sonora/themes/kohaku.json"
+
+[templates.speedcrunch]
+input_path = "./speedcrunch/speedcrunch.json"
+output_path = "~/.local/share/SpeedCrunch/color-schemes/Kohaku.json"
+
+[templates.spicetify]
+input_path = "./spicetify/spicetify.ini"
+output_path = "$XDG_CONFIG_HOME/spicetify/Themes/Comfy/color.ini"
+
+[templates.spicetify_colorful]
+input_path = "./spicetify/spicetify_colorful.ini"
+output_path = "$XDG_CONFIG_HOME/spicetify/Themes/Colorful/color.ini"
+
+[templates.starship]
+input_path = "./starship/starship.toml"
+output_path = "$XDG_CACHE_HOME/kohaku/starship-palette.toml"
+
+[templates.steam]
+input_path = "./steam/steam.css"
+output_path = "~/.steam/steam/steamui/skins/Material-Theme/css/main/colors/matugen.css"
+
+[templates.strata]
+input_path = "./strata/strata.toml"
+output_path = "$XDG_CONFIG_HOME/strata/themes/kohaku.toml"
+
+[templates.stremio_enhanced_theme]
+input_path = "./stremio-enhanced/kohaku.theme.css"
+output_path = "~/.config/stremio-enhanced/themes/kohaku.theme.css"
+
+[templates.stremio_enhanced_live_sync]
+input_path = "./stremio-enhanced/kohaku-live-sync.plugin.js"
+output_path = "~/.config/stremio-enhanced/plugins/kohaku-live-sync.plugin.js"
+
+[templates.sublime_merge_theme]
+input_path = "./sublime-merge/kohaku.sublime-theme"
+output_path = "~/.config/sublime-merge/Packages/User/Kohaku.sublime-theme"
+
+[templates.sublime_merge_color_scheme]
+input_path = "./sublime-merge/kohaku.sublime-color-scheme"
+output_path = "~/.config/sublime-merge/Packages/User/Kohaku.sublime-color-scheme"
+
+[templates.sublime_merge_views]
+input_path = "./sublime-merge/view.sublime-settings"
+output_path = ["~/.config/sublime-merge/Packages/User/Diff - Kohaku.sublime-settings", "~/.config/sublime-merge/Packages/User/Commit Message - Kohaku.sublime-settings", "~/.config/sublime-merge/Packages/User/File Mode - Kohaku.sublime-settings", "~/.config/sublime-merge/Packages/User/Git Output - Kohaku.sublime-settings"]
+
+[templates.sublime_merge_widgets]
+input_path = "./sublime-merge/widget.sublime-settings"
+output_path = "~/.config/sublime-merge/Packages/User/Widget - Kohaku.sublime-settings"
+
+[templates.sublime_text_4_color_scheme]
+input_path = "./sublime-text/kohaku.sublime-color-scheme"
+output_path = "~/.config/sublime-text/Packages/User/Kohaku.sublime-color-scheme"
+
+[templates.sublime_text_4_theme]
+input_path = "./sublime-text/kohaku-st4.sublime-theme"
+output_path = "~/.config/sublime-text/Packages/Theme - Default/Kohaku.sublime-theme"
+
+[templates.sublime_text_3_color_scheme]
+input_path = "./sublime-text/kohaku.sublime-color-scheme"
+output_path = "~/.config/sublime-text-3/Packages/User/Kohaku.sublime-color-scheme"
+
+[templates.superfile]
+input_path = "./superfile/superfile.toml"
+output_path = "$XDG_CONFIG_HOME/superfile/theme/kohaku.toml"
+
+[templates.supersonic]
+input_path = "./supersonic/kohaku.toml"
+output_path = "$XDG_CONFIG_HOME/supersonic/themes/kohaku.toml"
+
+[templates.supersonic-flatpak]
+input_path = "./supersonic/kohaku.toml"
+output_path = "~/.var/app/io.github.dweymouth.supersonic/config/supersonic/themes/kohaku.toml"
+
+[templates.surgedm]
+input_path = "./surgedm/surgedm.toml"
+output_path = "$XDG_CONFIG_HOME/surge/themes/kohaku.toml"
+
+[templates.tauon]
+input_path = "./tauon/tauon.txt"
+output_path = "$XDG_DATA_HOME/TauonMusicBox/theme/Kohaku.ttheme"
+
+[templates.tele]
+input_path = "./tele/tele-colors.yml"
+output_path = "~/.config/tele/themes/kohaku.yml"
+
+[templates.telegram]
+input_path = "./telegram/telegram.tdesktop-theme"
+output_path = "$XDG_CONFIG_HOME/telegram-desktop/themes/kohaku.tdesktop-theme"
+
+[templates.tern-dark]
+input_path = "./tern/kohaku-dark.css"
+output_path = "$XDG_CONFIG_HOME/tern/themes/kohaku-dark.css"
+
+[templates.tern-light]
+input_path = "./tern/kohaku-light.css"
+output_path = "$XDG_CONFIG_HOME/tern/themes/kohaku-light.css"
+
+[templates.thunderbird]
+input_path = "./thunderbird/kohaku.css"
+output_path = "$XDG_CACHE_HOME/kohaku/thunderbird/kohaku.css"
+
+[templates.tidemail]
+input_path = "./tidemail/tidemail.toml"
+output_path = "$XDG_CONFIG_HOME/tidemail/themes/kohaku.toml"
+
+[templates.tinkerwell]
+input_path = "./tinkerwell/tinkerwell.json"
+output_path = "~/.config/tinkerwell/themes/kohaku.json"
+
+[templates.tmux]
+input_path = "./tmux/tmux.conf"
+output_path = "$XDG_CONFIG_HOME/tmux/themes/kohaku.conf"
+
+[templates.tuios]
+input_path = "./tuios/tuios.json"
+output_path = "$XDG_CONFIG_HOME/tuios/themes/kohaku.json"
+
+[templates.ungoogled_chromium_theme]
+input_path = "./ungoogled-chromium/manifest.json"
+output_path = "$XDG_CACHE_HOME/kohaku/ungoogled-chromium/theme/manifest.json"
+
+[templates.velo]
+input_path = "./velo/palette.json"
+output_path = "$XDG_CONFIG_HOME/velo/palettes/current-kohaku-override.json"
+
+[templates.vicinae]
+input_path = "./vicinae/vicinae.toml"
+output_path = "$XDG_DATA_HOME/vicinae/themes/kohaku.toml"
+
+[templates.vivaldi]
+input_path = "./vivaldi/settings.json"
+output_path = "$XDG_CACHE_HOME/kohaku/vivaldi/settings.json"
+
+[templates.vscode_code]
+input_path = "./vscode/vscode.json"
+output_path = "~/.vscode/extensions/kohaku.kohakutheme-0.0.5/themes/KohakuTheme-color-theme.json"
+
+[templates.vscode_codium]
+input_path = "./vscode/vscode.json"
+output_path = ["~/.vscode-oss/extensions/kohaku.kohakutheme-0.0.5-universal/themes/KohakuTheme-color-theme.json", "~/.vscode-oss/extensions/kohaku.kohakutheme-0.0.5/themes/KohakuTheme-color-theme.json"]
+
+[templates.antigravity_ide]
+input_path = "./vscode/vscode.json"
+output_path = "~/.antigravity-ide/extensions/kohaku.kohakutheme-0.0.5-universal/themes/KohakuTheme-color-theme.json"
+
+[templates.walker]
+input_path = "./walker/walker.css"
+output_path = "$XDG_CONFIG_HOME/walker/themes/kohaku/style.css"
+
+[templates.wayvr]
+input_path = "./wayvr/wayvr.json"
+output_path = "$XDG_CONFIG_HOME/wayvr/palettes/kohaku.json"
+
+[templates.whitesur_icons]
+input_path = "./whitesur-icons/colors"
+output_path = "colors-final"
+
+[templates.yazi]
+input_path = "./yazi/yazi.toml"
+output_path = "$XDG_CONFIG_HOME/yazi/flavors/kohaku.yazi/flavor.toml"
+
+[templates.yazi-syntax]
+input_path = "./yazi/yazi.tmTheme"
+output_path = "$XDG_CONFIG_HOME/yazi/flavors/kohaku.yazi/tmtheme.xml"
+
+[templates.yeet]
+input_path = "./yeet/yeet.css"
+output_path = "$XDG_CONFIG_HOME/yeet/style.css"
+
+[templates.ytm-player]
+input_path = "./ytm-player/theme.toml"
+output_path = "$XDG_CONFIG_HOME/ytm-player/theme.toml"
+
+[templates.zathura]
+input_path = "./zathura/zathurarc"
+output_path = "$XDG_CONFIG_HOME/zathura/kohakurc"
+
+[templates.zathura-flatpak]
+input_path = "./zathura/zathurarc"
+output_path = "~/.var/app/org.pwmt.zathura/config/zathura/kohakurc"
+
+[templates.zed]
+input_path = "./zed/zed.json"
+output_path = "$XDG_CONFIG_HOME/zed/themes/kohaku.json"
+
+[templates.gram]
+input_path = "./zed/zed.json"
+output_path = "$XDG_CONFIG_HOME/gram/themes/kohaku.json"
+
+[templates.zellij]
+input_path = "./zellij/zellij.kdl"
+output_path = "$XDG_CONFIG_HOME/zellij/themes/kohaku.kdl"
+
+[templates.zen_browser_chrome]
+input_path = "./zen-browser/zen-userChrome.css"
+output_path = "$XDG_CACHE_HOME/kohaku/zen-browser/zen-userChrome.css"
+
+[templates.zen_browser_content]
+input_path = "./zen-browser/zen-userContent.css"
+output_path = "$XDG_CACHE_HOME/kohaku/zen-browser/zen-userContent.css"
+
+[templates.archetype-pokemmo]
+input_path_modes = { dark = "./archetype-pokemmo/archetype-colors-dark.json", light = "./archetype-pokemmo/archetype-colors-light.json" }
+output_path = "$XDG_CACHE_HOME/kohaku/archetype-pokemmo/colors.json"
+
+[templates.chromium-based]
+input_path = "./chromium-based/color.json"
+output_path_dynamic = "bash '{{ config_dir }}/apply.sh' output"
+
+[templates.claude-code]
+input_path = "./claude-code/claude-code.json"
+output_path_dynamic = "printf \"%s\\n\" \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/themes/kohaku.json\""
+
+[templates.hermes]
+input_path = "./hermes/hermes-skin.yaml"
+output_path_dynamic = "printf \"%s\\n\" \"${HERMES_HOME:-$HOME/.hermes}/skins/kohaku.yaml\""
+
+[templates.obsidian]
+input_path = "./obsidian/obsidian.css"
+output_path_dynamic = "bash '{{ config_dir }}/apply.sh' output"
+
+[templates.spotifast]
+input_path_modes = { dark = "./spotifast/spotifast-dark.json", light = "./spotifast/spotifast-light.json" }
+output_path = "$XDG_CONFIG_HOME/spotifast/themes/kohaku.json"
+
+[templates.spotifast-flatpak]
+input_path_modes = { dark = "./spotifast/spotifast-dark.json", light = "./spotifast/spotifast-light.json" }
+output_path = "~/.var/app/rocks.spotifast.Spotifast/config/spotifast/themes/kohaku.json"
+
+[templates.thunar]
+input_path = "./thunar/thunar.css"
+gtk_extension = "gtk3"
+
+[templates.yapfast]
+input_path_modes = { dark = "./yapfast/yapfast-dark.json", light = "./yapfast/yapfast-light.json" }
+output_path = "$XDG_CACHE_HOME/kohaku/yapfast/theme.json"
+
+[templates.zapfast]
+input_path_modes = { dark = "./zapfast/zapfast-dark.json", light = "./zapfast/zapfast-light.json" }
+output_path = "$XDG_CONFIG_HOME/zapfast/themes/kohaku.json"

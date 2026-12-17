@@ -1,0 +1,11 @@
+[catalog.tern]
+name = "Tern"
+category = "terminal"
+
+[templates.tern-dark]
+input_path = "kohaku-dark.css"
+output_path = "$XDG_CONFIG_HOME/tern/themes/kohaku-dark.css"
+
+[templates.tern-light]
+input_path = "kohaku-light.css"
+output_path = "$XDG_CONFIG_HOME/tern/themes/kohaku-light.css"

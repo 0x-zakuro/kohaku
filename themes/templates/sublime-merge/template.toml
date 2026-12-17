@@ -1,0 +1,30 @@
+[catalog.sublime-merge]
+name = "Sublime Merge"
+category = "editor"
+
+[templates.sublime_merge_theme]
+input_path = "kohaku.sublime-theme"
+output_path = "~/.config/sublime-merge/Packages/User/Kohaku.sublime-theme"
+requires_path = "~/.config/sublime-merge"
+
+[templates.sublime_merge_color_scheme]
+input_path = "kohaku.sublime-color-scheme"
+output_path = "~/.config/sublime-merge/Packages/User/Kohaku.sublime-color-scheme"
+requires_path = "~/.config/sublime-merge"
+
+# Merge picks the color scheme of each text view from "<View> - <Theme>.sublime-settings",
+# so these route every view to the Kohaku scheme while the Kohaku theme is selected.
+[templates.sublime_merge_views]
+input_path = "view.sublime-settings"
+output_path = [
+	"~/.config/sublime-merge/Packages/User/Diff - Kohaku.sublime-settings",
+	"~/.config/sublime-merge/Packages/User/Commit Message - Kohaku.sublime-settings",
+	"~/.config/sublime-merge/Packages/User/File Mode - Kohaku.sublime-settings",
+	"~/.config/sublime-merge/Packages/User/Git Output - Kohaku.sublime-settings",
+]
+requires_path = "~/.config/sublime-merge"
+
+[templates.sublime_merge_widgets]
+input_path = "widget.sublime-settings"
+output_path = "~/.config/sublime-merge/Packages/User/Widget - Kohaku.sublime-settings"
+requires_path = "~/.config/sublime-merge"

@@ -1,0 +1,12 @@
+{
+  "name": "kohaku",
+  "displayName": "Kohaku",
+  "theme": "ui",
+  "version": "1.0.0",
+  "description": "Kohaku palette theme for Mailspring",
+  "license": "MIT",
+  "engines": {
+    "mailspring": "*"
+  },
+  "private": true
+}
