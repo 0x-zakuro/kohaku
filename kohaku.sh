@@ -49,6 +49,7 @@ BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 MODE=copy
 INSTALL_PKGS=1
 ENABLE_SERVICES=1
+BACKUP=1
 DRY_RUN=0
 ASSUME_YES=0
 
@@ -163,6 +164,10 @@ setup_env() {
 # ---------------------------------------------------------------- files
 backup() {
   local dst="$1" rel
+  if [ "$BACKUP" -eq 0 ]; then
+    run rm -rf "$dst"
+    return
+  fi
   rel="${dst#/}"
   run mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
   run mv "$dst" "$BACKUP_DIR/$rel"
@@ -186,9 +191,13 @@ deploy_file() {
 
   if [ -e "$dst" ] || [ -L "$dst" ]; then
     if [ -z "$sudo_cmd" ]; then backup "$dst"; else
-      run sudo mkdir -p "$BACKUP_DIR/$(dirname "${dst#/}")"
-      run sudo mv "$dst" "$BACKUP_DIR/${dst#/}"
-      log "Backed up $dst"
+      if [ "$BACKUP" -eq 0 ]; then
+        run sudo rm -rf "$dst"
+      else
+        run sudo mkdir -p "$BACKUP_DIR/$(dirname "${dst#/}")"
+        run sudo mv "$dst" "$BACKUP_DIR/${dst#/}"
+        log "Backed up $dst"
+      fi
     fi
   fi
 
@@ -214,8 +223,8 @@ deploy_tree() {
 print_banner
 log "Mode: $MODE   Repo: $REPO_DIR"
 if [ "$ASSUME_YES" -eq 0 ] && [ "$DRY_RUN" -eq 0 ]; then
-  read -r -p "Continue? Existing files will be backed up to $BACKUP_DIR [y/N] " ans
-  case "$ans" in y|Y|yes) ;; *) err "Aborted" ;; esac
+  read -r -p "Back up existing files to $BACKUP_DIR? [y/N] " ans
+  case "$ans" in y|Y|yes) BACKUP=1 ;; *) BACKUP=0; log "Skipping backup" ;; esac
 fi
 
 [ "$INSTALL_PKGS" -eq 1 ] && install_packages
@@ -244,7 +253,7 @@ run find "$TARGET_DIR" -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x
 
 setup_env
 
-log "Done. Backups (if any): $BACKUP_DIR"
+[ "$BACKUP" -eq 1 ] && log "Done. Backups (if any): $BACKUP_DIR" || log "Done."
 log "Next: add 'qs' to your compositor autostart, then log out and back in."
 [ "$MODE" = link ] && log "Do not delete or move this repo, the configs point into it."
 exit 0

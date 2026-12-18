@@ -60,14 +60,14 @@ def resolve_outputs(entry, src):
         return [output_path(l.strip()) for l in res.stdout.splitlines() if l.strip()]
     return []
 
-def run_hook(entry, key, mode, src_dir):
+def run_hook(entry, key, mode):
     cmd = entry.get(key)
     if not cmd:
         return
     cmd = (cmd
            .replace("{{ mode }}", mode)
            .replace("{{mode}}", mode)
-           .replace("{{ config_dir }}", str(src_dir)))
+           .replace("{{ config_dir }}", str(TEMPLATES)))
     try:
         res = subprocess.run(["sh", "-c", cmd], capture_output=True, text=True, timeout=10)
         if res.returncode != 0:
@@ -75,12 +75,6 @@ def run_hook(entry, key, mode, src_dir):
             print(f"warn {key} failed ({res.returncode}): {err}", file=sys.stderr)
     except Exception as e:
         print(f"warn {key} error: {e}", file=sys.stderr)
-
-def _src_dir_for(entry, app, mode):
-    rel_in = entry.get("input_path_modes", {}).get(mode) or entry.get("input_path")
-    if rel_in:
-        return (TEMPLATES / rel_in).resolve().parent
-    return (TEMPLATES / app).resolve()
 
 def cmd_toggle(app, state):
     APPS_FILE.touch(exist_ok=True)
@@ -99,7 +93,6 @@ def cmd_toggle(app, state):
     cur = json.loads(cur_file.read_text()) if cur_file.exists() else {}
     mode = cur.get("mode", "dark")
     palette_name = cur.get("palette")
-    src_dir = _src_dir_for(entry, app, mode)
 
     if state == "on":
         if palette_name and "gtk_extension" not in entry:
@@ -122,9 +115,9 @@ def cmd_toggle(app, state):
                             except PermissionError:
                                 out.write_text(rendered)
                             print(f"wrote {out}")
-        run_hook(entry, "post_hook", mode, src_dir)
+        run_hook(entry, "post_hook", mode)
     else:
-        run_hook(entry, "undo_hook", mode, src_dir)
+        run_hook(entry, "undo_hook", mode)
 
 def cmd_set(name, mode):
     if mode not in ("dark", "light"):
@@ -198,7 +191,7 @@ def cmd_set(name, mode):
                 # Some targets (e.g. /etc/chromium/policies/managed/*.json) own the file, not the parent dir
                 out.write_text(rendered)
             print(f"wrote {out}")
-        run_hook(entry, "post_hook", mode, src.parent)
+        run_hook(entry, "post_hook", mode)
 
     (ROOT / "current.json").write_text(json.dumps({"palette": name, "mode": mode}) + "\n")
     sys.exit(0 if ok else 1)
