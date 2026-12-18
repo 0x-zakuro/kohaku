@@ -19,6 +19,28 @@ import "services"
 Scope {
     id: root
 
+    component FadeLoader: Loader {
+        id: fadeLoader
+        property bool targetActive: false
+        property bool keepAlive: false
+        anchors.fill: parent
+        asynchronous: true
+        active: targetActive || keepAlive
+        onTargetActiveChanged: {
+            if (targetActive) {
+                keepAlive = true
+                exitTimer.stop()
+            } else if (keepAlive) {
+                exitTimer.restart()
+            }
+        }
+        property Timer _exitTimer: Timer {
+            id: exitTimer
+            interval: Math.max(1, root.appTheme.dur(260))
+            onTriggered: fadeLoader.keepAlive = false
+        }
+    }
+
     // === Core Services ===
     SystemClock {
         id: clock
@@ -103,6 +125,9 @@ Scope {
         function shotArea(): void { Quickshell.execDetached(["sh", "-c", "$HOME/.config/quickshell/scripts/screenshot.sh"]) }
         function shotFile(path: string): void { win.shotRequest = path }
         function lock(): void { lock.lockNow() }
+        function wallpaper(): void { win.togglePage("wallpaper", false); if (win.isWall) scan.running = true }
+        function wallRandom(): void { win.cycleWallTimer() }
+        function umbriel(): void { win.settingsTab = 7; win.sysIdx = 0; win.togglePage("system", false) }
     }
 
     FileView {
@@ -134,6 +159,18 @@ Scope {
             property string opacity: "1.0"
             property string animSpeed: "Normal"
             property string lockType: "Classic"
+            property string wmLayout: "scrolling"
+            property string wmPreset: "Custom"
+            property int wmGap: 8
+            property int wmBorder: 0
+            property int wmRadius: 12
+            property bool wmShadow: true
+            property bool wmAnim: true
+            property int wmAnimSpeed: 250
+            property bool wmBlur: true
+            property int wmBlurPasses: 2
+            property int wmBlurRadius: 4
+            property real wmOpacity: 1.0
             property int idleLockIdx: 0
             property int idleSuspendIdx: 0
             property int idleLogoutIdx: 0
@@ -165,7 +202,7 @@ Scope {
             "sh", "-c",
             "find -L \"$1\" -maxdepth 1 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) ! -path \"$2\" | shuf -n1",
             "sh",
-            store.adapter.wallDir !== "" ? store.adapter.wallDir.replace(/^~/, Quickshell.env("HOME")) : Quickshell.env("HOME") + "/.config/quickshell/wallpaper",
+            store.adapter.wallDir !== "" ? store.adapter.wallDir.replace(/^~(?=\/|$)/, Quickshell.env("HOME")) : Quickshell.env("HOME") + "/.config/quickshell/wallpaper",
             store.adapter.wallpaper
         ]
         stdout: StdioCollector {
@@ -282,7 +319,6 @@ Scope {
         readonly property bool isAvatar: expanded && page === "avatar"
         onIsAvatarChanged: if (!isAvatar) avatarScan.running = false
         readonly property bool isTheme: expanded && page === "theme"
-        onIsThemeChanged: if (!isTheme) paletteScan.running = false
         readonly property bool isCarousel: isWall || isTheme || isAvatar
         readonly property bool isLauncher: expanded && (page === "launcher" || page === "clipboard" || page === "terminal")
         onIsLauncherChanged: if (!isLauncher) { clipList.running = false; clipThumbProc.running = false; termList.running = false }
@@ -537,7 +573,7 @@ Scope {
             cH
         )
         property int curW: expanded ? eW : (showOsd ? Math.max(lockOsd ? 190 : 270, cW) : (showToast ? Math.max(500, cW) : (showWorkspaces ? Math.round(cW * 1.5) : (showMedia ? Math.max(370, cW) : cW))))
-        property int curH: expanded ? eH : (showOsd ? cH + (theme.horiz ? 10 : 0) : (showToast ? Math.max(64, cH) : (showMedia ? Math.max(64, cH) : cH + ((theme.horiz && !theme.isBar && (camInUse || micActive || locInUse || screenInUse || recording)) ? 12 : 0))))
+        property int curH: expanded ? (isShot ? eH : Math.min(eH, Math.round(win.height * 0.5))) : (showOsd ? cH + (theme.horiz ? 10 : 0) : (showToast ? Math.max(64, cH) : (showMedia ? Math.max(64, cH) : cH + ((theme.horiz && !theme.isBar && (camInUse || micActive || locInUse || screenInUse || recording)) ? 12 : 0))))
         // Tuck 2px into the screen edge for Bar/Notch so rounded corners never leave a hairline gap
         property int tuck: theme.isFlat ? 2 : 0
         property int curGap: ((showMedia || showToast) && !theme.isFlat) ? 4 : theme.gap
@@ -770,6 +806,8 @@ Scope {
             if (k === "opacity")   return store.adapter.opacity
             if (k === "anim")      return store.adapter.animSpeed
             if (k === "lockType")  return store.adapter.lockType
+            if (k === "wmLayout")  return store.adapter.wmLayout || "scrolling"
+            if (k === "wmPreset")  return store.adapter.wmPreset || "Custom"
             if (k === "length")    return String(lvLen)
             if (k === "thick")     return String(lvThk)
             return ""
@@ -782,6 +820,42 @@ Scope {
             if (k === "opacity")   store.adapter.opacity = v
             if (k === "anim")      store.adapter.animSpeed = v
             if (k === "lockType")  store.adapter.lockType = v
+            if (k === "palette")   { store.adapter.palette = v; root.applyTheme(); return }
+            if (k === "wmLayout")  { store.adapter.wmLayout = v; Quickshell.execDetached([(Quickshell.env("HOME") || "") + "/.config/quickshell/scripts/umbriel.sh", "set", "layout", v]); return }
+            if (k === "wmPreset")  {
+                store.adapter.wmPreset = v
+                var sh = (Quickshell.env("HOME") || "") + "/.config/quickshell/scripts/umbriel.sh"
+                if (v === "Box") {
+                    setVal("type", "Bar"); setVal("placement", "Top")
+                    setVal("inner", "Sharp"); setVal("rounding", "Sharp")
+                    setVal("opacity", "0.2"); setVal("anim", "Fast")
+                    Quickshell.execDetached([sh, "set-many",
+                        "layout=dwindle", "gap=0", "border=4", "radius=0",
+                        "opacity=0.8", "shadow=false", "anim=true", "blur=false"])
+                } else if (v === "Work") {
+                    setVal("type", "Notch"); setVal("placement", "Top")
+                    setVal("inner", "Subtle"); setVal("rounding", "Smooth")
+                    setVal("opacity", "0.9"); setVal("anim", "Normal")
+                    Quickshell.execDetached([sh, "set-many",
+                        "layout=stacking", "gap=10", "radius=12",
+                        "opacity=0.9", "shadow=false", "anim=true", "blur=false"])
+                } else if (v === "Playful" || v === "Energy Saver") {
+                    var eco = (v === "Energy Saver")
+                    setVal("type", "Pill"); setVal("placement", "Top")
+                    setVal("inner", "Smooth"); setVal("rounding", "Smooth")
+                    setVal("opacity", eco ? "1.0" : "0.2")
+                    setVal("anim", eco ? "Off" : "Slow")
+                    setVal("palette", "Wallpaper OLED")
+                    Quickshell.execDetached([sh, "set-many",
+                        "layout=scrolling", "gap=32", "border=0", "radius=24",
+                        "opacity=" + (eco ? "1.0" : "0.8"),
+                        "shadow=" + (eco ? "false" : "true"),
+                        "anim=" + (eco ? "false" : "true"),
+                        "blur=" + (eco ? "false" : "true"),
+                        "blur-passes=2", "blur-radius=2"])
+                }
+                return
+            }
             if (k === "length")    setLen(parseInt(v))
             if (k === "thick")     setThk(parseInt(v))
         }
@@ -794,6 +868,8 @@ Scope {
             if (k === "opacity")   return theme.opacities
             if (k === "anim")      return theme.names(theme.animSpeeds)
             if (k === "lockType")   return theme.lockTypes
+            if (k === "wmLayout")   return ["scrolling", "dwindle", "master", "stacking"]
+            if (k === "wmPreset")   return ["Custom", "Playful", "Energy Saver", "Box", "Work"]
             if (k === "length" || k === "thick") return theme.levelOpts
             if (k === "nightLight") return eyeWarmths.map(w => w.label)
             if (k === "caffeine")   return cafDurations.map(c => c.label)
@@ -830,7 +906,7 @@ Scope {
 
         function isLayoutPage(p) {
             return p === "inner" || p === "rounding" || p === "placement" || p === "type"
-                || p === "opacity" || p === "length" || p === "thick" || p === "lockType"
+                || p === "opacity" || p === "length" || p === "thick" || p === "lockType" || p === "wmLayout" || p === "wmPreset"
         }
         function parentPage(p) {
             if (isLayoutPage(p)) return "layout"
@@ -860,7 +936,7 @@ Scope {
             if (idleAct !== "") selected = Math.max(0, idleIdxFor(idleAct) - 1)
         }
         function tabSwitch(d) {
-            if (isSystem) { settingsTab = (settingsTab + d + 7) % 7; sysIdx = 0 }
+            if (isSystem) { settingsTab = (settingsTab + d + 8) % 8; sysIdx = 0 }
             else if (isCapture) capTab = capTab === 0 ? 1 : 0
             else if (isShelf) stepTo("notes")
             else if (isLauncher || isNotif) stepTab(d)
@@ -1208,7 +1284,7 @@ Scope {
             setVal(k, opts[(Math.max(0, i) + d + opts.length) % opts.length])
         }
         function stepSys(d) {
-            var counts = [1, 3, 6, 1, 6, 8, 5]
+            var counts = [1, 3, 6, 1, 7, 8, 5, 10]
             var n = counts[settingsTab] || 1
             sysIdx = (sysIdx + d + n) % n
         }
@@ -1227,12 +1303,12 @@ Scope {
                 }
             } else if (settingsTab === 4) {
                 if (idx === 0) root.toggleDarkLight()
-                else if (idx === 1) {
+                else if (idx === 2) {
                     var names = theme.names(theme.palettes)
                     var pi = names.indexOf(store.adapter.palette)
                     store.adapter.palette = names[(Math.max(0, pi) + d + names.length) % names.length]
                     root.applyTheme()
-                } else if (idx === 3) root.cycleWallTimer()
+                } else if (idx === 4) root.cycleWallTimer()
             } else if (settingsTab === 5) {
                 var layoutKeys = ["type", "placement", "length", "thick", "rounding", "inner", "opacity", "anim"]
                 if (idx >= 0 && idx < layoutKeys.length) cycleOpt(layoutKeys[idx], d)
@@ -1242,6 +1318,8 @@ Scope {
                 else if (idx === 2) cycleIdle("lock")
                 else if (idx === 3) cycleIdle("suspend")
                 else if (idx === 4) cycleIdle("logout")
+            } else if (settingsTab === 7 && settingsLoader.item) {
+                settingsLoader.item.adjustUmbrielRow(idx, d)
             }
         }
         function sysToggle(idx) {
@@ -1275,17 +1353,17 @@ Scope {
                 if (idx === 0) sysAdjust(0, 1)
             } else if (settingsTab === 4) {
                 if (idx === 0) root.toggleDarkLight()
-                else if (idx === 1) sysAdjust(1, 1)
-                else if (idx === 2) { fromSystem = true; gotoApp("wallpaper") }
-                else if (idx === 3) {
+                else if (idx === 2) sysAdjust(2, 1)
+                else if (idx === 3) { fromSystem = true; gotoApp("wallpaper") }
+                else if (idx === 4) {
                     if (store.adapter.wallEvery > 0) {
                         store.adapter.lastWallEvery = store.adapter.wallEvery
                         store.adapter.wallEvery = 0
-                    } else {
+                } else {
                         store.adapter.wallEvery = store.adapter.lastWallEvery > 0 ? store.adapter.lastWallEvery : 10
                         wallpaperTimer.restart()
                     }
-                } else if (idx === 5) {
+                } else if (idx === 6) {
                     fromSystem = true; gotoApp("appThemes")
                 }
             } else if (settingsTab === 5) {
@@ -1293,6 +1371,8 @@ Scope {
             } else if (settingsTab === 6) {
                 if (idx === 0) sysAdjust(0, 1)
                 else if (idx >= 1 && idx <= 4) toggleIdle(["dim", "lock", "suspend", "logout"][idx - 1])
+            } else if (settingsTab === 7 && settingsLoader.item) {
+                settingsLoader.item.activateUmbrielRow(idx)
             }
         }
         function sysConnect(idx) {
@@ -1310,17 +1390,20 @@ Scope {
             } else if (settingsTab === 3 && idx === 0) {
                 fromSystem = true; gotoApp("powerProfile")
             } else if (settingsTab === 4) {
-                if (idx === 1) { fromSystem = true; gotoApp("theme") }
-                else if (idx === 2) { fromSystem = true; gotoApp("wallpaper") }
-                else if (idx === 3) { fromSystem = true; gotoApp("wallTimer") }
-                else if (idx === 4) { fromSystem = true; gotoApp("avatar") }
-                else if (idx === 5) { fromSystem = true; gotoApp("appThemes") }
+                if (idx === 1) { fromSystem = true; gotoApp("wmPreset") }
+                else if (idx === 2) { fromSystem = true; gotoApp("theme") }
+                else if (idx === 3) { fromSystem = true; gotoApp("wallpaper") }
+                else if (idx === 4) { fromSystem = true; gotoApp("wallTimer") }
+                else if (idx === 5) { fromSystem = true; gotoApp("avatar") }
+                else if (idx === 6) { fromSystem = true; gotoApp("appThemes") }
             } else if (settingsTab === 5) {
                 var layoutPages = ["type", "placement", "length", "thick", "rounding", "inner", "opacity", "anim"]
                 if (idx >= 0 && idx < layoutPages.length) { fromSystem = true; gotoApp(layoutPages[idx]) }
             } else if (settingsTab === 6) {
                 var lockPages = ["lockType", "idleDim", "idleLock", "idleSuspend", "idleLogout"]
                 if (idx >= 0 && idx < lockPages.length) { fromSystem = true; gotoApp(lockPages[idx]) }
+            } else if (settingsTab === 7 && idx === 0) {
+                fromSystem = true; gotoApp("wmLayout")
             }
         }
         function toggleThemeApp(appName, enabled) {
@@ -1582,7 +1665,7 @@ Scope {
                             var thumb = "/tmp/island_clip_thumbs/" + id + "." + ext
                             parsed.push({ id: id, label: "Image" + dims + " (" + m[1] + ")", isImage: true, thumbPath: thumb })
                             if (imgSpecs.length < 30) imgSpecs.push(id + ":" + ext)
-                        } else {
+                } else {
                             parsed.push({ id: id, label: val, isImage: false, thumbPath: "" })
                         }
                     }
@@ -1648,6 +1731,7 @@ Scope {
             caffeineProc.running = false
             eyeProc.running = false
             wallPaletteProc.running = false
+            recordProc.running = false
         }
 
         Process {
@@ -2097,7 +2181,7 @@ Scope {
             }
             Keys.onSpacePressed: function(event) {
                 if (win.isNotif && (event.modifiers & Qt.ShiftModifier)) win.clearNotifs()
-                else if (win.isSystem && win.settingsTab !== 0 && win.settingsTab !== 3 && win.settingsTab !== 5 && (win.settingsTab !== 4 || win.sysIdx === 0 || win.sysIdx === 3) && (win.settingsTab !== 6 || win.sysIdx !== 0)) win.sysToggle(win.sysIdx)
+                else if (win.isSystem && win.settingsTab !== 0 && win.settingsTab !== 3 && win.settingsTab !== 5 && (win.settingsTab !== 4 || win.sysIdx === 0 || win.sysIdx === 4) && (win.settingsTab !== 6 || win.sysIdx !== 0) && (win.settingsTab !== 7 || (win.sysIdx >= 5 && win.sysIdx <= 7))) win.sysToggle(win.sysIdx)
                 else if (win.isCapture && win.capTab === 1) {
                     if (win.capRecIdx === 0) win.capRecArea = !win.capRecArea
                     else win.capMicOn = !win.capMicOn
@@ -2318,6 +2402,7 @@ Scope {
                     && win.page !== "main" && !win.isSystem && !win.isMedia && !win.isNotif
                     && !win.isCapture && !win.isNetList && !win.isMonitor && !win.isShelf
                     && !win.isNotes && !win.isPolkit && !win.isPower && !win.isShot && !win.isAppThemes
+                    && !win.isHotspotPage
                 sourceComponent: Item {
                     OptionListPage {
                         theme: root.appTheme
@@ -2333,7 +2418,6 @@ Scope {
                         isActiveFn: win.isActive
                         onHovered: function(i) { win.selected = i }
                         onActivated: function(i) { win.activate(i) }
-                        onCycleIdleRequested: function(act) { win.cycleIdle(act) }
                     }
                 }
             }
@@ -2400,10 +2484,8 @@ Scope {
                 }
             }
 
-            Loader {
-                anchors.fill: parent
-                asynchronous: true
-                active: win.isMedia || (item !== null && item.opacity > 0)
+            FadeLoader {
+                targetActive: win.isMedia
                 sourceComponent: Item {
                     opacity: mediaInner.opacity
                     MediaPlayerPage {
@@ -2429,11 +2511,8 @@ Scope {
                 }
             }
 
-            Loader {
-                id: notifLoader
-                anchors.fill: parent
-                asynchronous: true
-                active: win.isNotif || (item !== null && item.opacity > 0)
+            FadeLoader {
+                targetActive: win.isNotif
                 sourceComponent: Item {
                     opacity: notifInner.opacity
                     NotificationsPage {
@@ -2534,11 +2613,8 @@ Scope {
                 }
             }
 
-            Loader {
-                id: powerMenuLoader
-                anchors.fill: parent
-                asynchronous: true
-                active: win.isPower || (item !== null && item.opacity > 0)
+            FadeLoader {
+                targetActive: win.isPower
                 sourceComponent: Item {
                     opacity: powerMenuInner.opacity
                     PowerMenuPage {
@@ -2626,14 +2702,14 @@ Scope {
                 }
             }
 
-            Loader {
+            FadeLoader {
                 id: settingsLoader
-                anchors.fill: parent
-                asynchronous: true
-                active: win.isSystem || (item !== null && item.opacity > 0)
+                targetActive: win.isSystem
                 sourceComponent: Item {
                     opacity: settingsInner.opacity
                     property alias contentH: settingsInner.contentH
+                    function adjustUmbrielRow(idx, d) { settingsInner.adjustUmbrielRow(idx, d) }
+                    function activateUmbrielRow(idx) { settingsInner.activateUmbrielRow(idx) }
                     SettingsPage {
                         id: settingsInner
                         theme: root.appTheme
@@ -2682,6 +2758,7 @@ Scope {
                         batCharging: win.batCharging
                         powerProfile: win.powerProfile
                         themeApps: win.themeApps
+                        wmPreset: store.adapter.wmPreset
                         onTabSelected: function(t) { win.settingsTab = t; win.sysIdx = 0 }
                         onRowHovered: function(idx) { win.sysIdx = idx }
                         onRowActivated: function(idx) { win.sysToggle(idx) }
@@ -2731,10 +2808,8 @@ Scope {
                 }
             }
 
-            Loader {
-                anchors.fill: parent
-                asynchronous: true
-                active: win.isLauncher || (item !== null && item.opacity > 0)
+            FadeLoader {
+                targetActive: win.isLauncher
                 sourceComponent: Item {
                     opacity: launcherInner.opacity
                     LauncherPage {
@@ -2792,7 +2867,7 @@ Scope {
                 onClearAction: {
                     if (win.isNotif) {
                         win.clearNotifs()
-                    } else {
+                } else {
                         Quickshell.execDetached(["sh", "-c", "cliphist wipe && rm -rf /tmp/island_clip_thumbs"])
                         win.clipItems = []
                         win.selected = 0

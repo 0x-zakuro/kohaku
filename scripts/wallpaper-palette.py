@@ -53,7 +53,7 @@ def oklch(L, C, H):
 def read_pixels(path):
     cmd = ["ffmpeg", "-v", "error", "-i", path, "-frames:v", "1",
            "-vf", "scale=96:96:flags=area", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
-    raw = subprocess.check_output(cmd)
+    raw = subprocess.check_output(cmd, timeout=15)
     return [rgb_to_oklch(*raw[i:i + 3]) for i in range(0, len(raw) - 2, 3)]
 
 
@@ -162,10 +162,15 @@ def run_matugen(image, scheme, pick, contrast=0.0):
 
 
 def matugen_get(colors, role, mode):
-    value = colors[mode][role] if mode in colors else colors[role][mode]
+    bucket = colors.get(mode) if mode in colors else colors.get(role)
+    if not isinstance(bucket, dict):
+        return "#888888"
+    value = bucket.get(role if mode in colors else mode)
+    if value is None:
+        return "#888888"
     if isinstance(value, dict):
-        value = value.get("color") or value["hex"]
-    return "#" + value.lstrip("#")
+        value = value.get("color") or value.get("hex") or "#888888"
+    return "#" + str(value).lstrip("#")
 
 
 def boost_accent(hex_color, min_chroma, target_lightness=None):
@@ -234,8 +239,8 @@ def main():
                 "dark": build_matugen(vibrant, "dark", True),
                 "light": build_matugen(vibrant, "light", True),
             })
-        except (FileNotFoundError, RuntimeError):
-            pass
+        except (FileNotFoundError, RuntimeError, subprocess.TimeoutExpired, json.JSONDecodeError, KeyError) as exc:
+            print(f"matugen skipped: {exc}", file=sys.stderr)
 
 
 if __name__ == "__main__":

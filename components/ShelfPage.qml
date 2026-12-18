@@ -222,7 +222,7 @@ Item {
                     Drag.dragType: Drag.Automatic
                     Drag.supportedActions: Qt.CopyAction
                     Drag.mimeData: ({
-                        "text/uri-list": "file://" + ftile.modelData + "\r\n",
+                        "text/uri-list": shelfPanel.theme.fileUrl(ftile.modelData) + "\r\n",
                         "text/plain": ftile.modelData
                     })
 
@@ -239,7 +239,7 @@ Item {
                         Image {
                             anchors.fill: parent
                             visible: shelfPanel.isImgFn(ftile.modelData)
-                            source: shelfPanel.isImgFn(ftile.modelData) ? "file://" + ftile.modelData : ""
+                            source: shelfPanel.isImgFn(ftile.modelData) ? shelfPanel.theme.fileUrl(ftile.modelData) : ""
                             sourceSize.width: 88
                             sourceSize.height: 88
                             fillMode: Image.PreserveAspectCrop

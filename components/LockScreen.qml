@@ -119,10 +119,13 @@ Scope {
         id: pam
         config: lock.pamConfig
         onPamMessage: {
-            if (responseRequired) respond(lock.pending)
-            else if (message && message.trim() !== "") lock.pamInfo = message.trim()
+            if (responseRequired) {
+                respond(lock.pending)
+                lock.pending = ""
+            } else if (message && message.trim() !== "") lock.pamInfo = message.trim()
         }
         onCompleted: function(result) {
+            lock.pending = ""
             if (result === PamResult.Success) {
                 lock.failed = false
                 lock.pamInfo = ""
@@ -204,6 +207,7 @@ Scope {
                 asynchronous: false
                 cache: false
                 sourceSize.width: modelData.width > 0 ? modelData.width : 1920
+                sourceSize.height: modelData.height > 0 ? modelData.height : 1080
                 function maybeStartPreLock() {
                     if (lock.preLocking && !preLockAnim.running && (status === Image.Null || status === Image.Ready || status === Image.Error))
                         preLockStartDelay.restart()
@@ -318,6 +322,7 @@ Scope {
                 asynchronous: false
                 cache: false
                 sourceSize.width: surface.screen ? surface.screen.width : 1920
+                sourceSize.height: surface.screen ? surface.screen.height : 1080
             }
 
             // Sliding blur curtain: wipes down over wallpaper on lock and up on unlock in Island mode
@@ -663,7 +668,7 @@ Scope {
                         anchors.fill: parent
                         source: lock.effectiveAvatarPath !== ""
                             ? lock.theme.fileUrl(lock.effectiveAvatarPath)
-                            : "file://" + Quickshell.env("HOME") + "/.face"
+                            : lock.theme.fileUrl(Quickshell.env("HOME") + "/.face")
                         sourceSize.width: 192
                         sourceSize.height: 192
                         fillMode: Image.PreserveAspectCrop

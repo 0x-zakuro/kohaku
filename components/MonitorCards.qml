@@ -54,6 +54,7 @@ Column {
                 property int tick: cards.monitor.sampleTick
                 onTickChanged: if (visible) requestPaint()
                 onWidthChanged: if (visible) requestPaint()
+                onHeightChanged: if (visible) requestPaint()
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: cards.monitor.drawSparkline(getContext("2d"), width, height, cards.monitor.cpuHist, cards.theme.pal.accent, 100, false)
             }
@@ -100,6 +101,7 @@ Column {
                 property int tick: cards.monitor.sampleTick
                 onTickChanged: if (visible) requestPaint()
                 onWidthChanged: if (visible) requestPaint()
+                onHeightChanged: if (visible) requestPaint()
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: cards.monitor.drawSparkline(getContext("2d"), width, height, cards.monitor.ramHist, cards.theme.pal.accent2, 100, false)
             }
@@ -148,6 +150,7 @@ Column {
             property int tick: cards.monitor.sampleTick
             onTickChanged: if (visible) requestPaint()
             onWidthChanged: if (visible) requestPaint()
+            onHeightChanged: if (visible) requestPaint()
             onVisibleChanged: if (visible) requestPaint()
             onPaint: {
                 var ctx = getContext("2d")

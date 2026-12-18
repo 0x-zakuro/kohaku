@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Effects
+import Quickshell
+import Quickshell.Io
 
 Item {
     id: settings
@@ -8,7 +10,7 @@ Item {
     required property var theme
     required property bool snap
     required property bool shown
-    required property int activeTab       // 0..6
+    required property int activeTab       // 0..7
     required property int rowIdx          // active row in right pane
     required property string userName
     required property string avatarPath
@@ -40,7 +42,7 @@ Item {
     required property int wallEvery
     required property var themeApps
 
-    // Island & Layout
+    // Kohaku
     required property string typeName
     required property string placeName
     required property string lengthVal
@@ -80,16 +82,17 @@ Item {
         { label: "Sound & Display",   glyph: "󰕾", badge: "#10b981" },
         { label: "Battery & System",  glyph: "󰁹", badge: "#f59e0b" },
         { label: "Wallpaper & Theme", glyph: "󰏘", badge: "#ec4899" },
-        { label: "Island & Layout",   glyph: "󰕮", badge: "#8b5cf6" },
-        { label: "Lock Screen",       glyph: "󰌾", badge: "#6366f1" }
+        { label: "Kohaku",            glyph: "󰕮", badge: "#8b5cf6" },
+        { label: "Lock Screen",       glyph: "󰌾", badge: "#6366f1" },
+        { label: "Umbriel",           glyph: "󰖲", badge: "#14b8a6" }
     ]
 
     readonly property int maxTabH: Math.max(
         aboutTabCol.implicitHeight, connectionsTabCol.implicitHeight, soundTabCol.implicitHeight,
         batteryTabCol.implicitHeight, themeTabCol.implicitHeight, layoutTabCol.implicitHeight,
-        lockTabCol.implicitHeight
+        lockTabCol.implicitHeight, umbrielTabCol.implicitHeight
     )
-    readonly property int contentH: Math.max(leftCol.implicitHeight + 48, maxTabH + 82)
+    readonly property int contentH: Math.max(leftCol.implicitHeight + 48, maxTabH + 92)
 
     anchors.fill: parent
     opacity: shown ? 1 : 0
@@ -110,6 +113,7 @@ Item {
         property string valueText: ""
         property bool showSlider: false
         property int sliderVal: 0
+        property string sliderText: ""
         property string sliderIcon: ""
         property bool mutedIcon: false
         signal sliderEdited(int val)
@@ -136,13 +140,6 @@ Item {
                 settings.rowHovered(card.idx)
                 if (m.button === Qt.RightButton || (card.hasChevron && !card.hasToggle)) settings.rowSecondary(card.idx)
                 else settings.rowActivated(card.idx)
-            }
-            onWheel: function(w) {
-                if (card.showSlider) {
-                    card.sliderEdited(Math.max(0, Math.min(100, card.sliderVal + (w.angleDelta.y > 0 ? 5 : -5))))
-                } else {
-                    settings.rowAdjusted(card.idx, w.angleDelta.y > 0 ? 1 : -1)
-                }
             }
         }
 
@@ -223,6 +220,7 @@ Item {
                         spacing: 8
 
                         Text {
+                            visible: card.sliderIcon !== ""
                             anchors.verticalCenter: parent.verticalCenter
                             text: card.sliderIcon
                             color: card.mutedIcon ? settings.theme.danger : settings.theme.pal.accent
@@ -231,7 +229,7 @@ Item {
                         }
 
                         Item {
-                            width: parent.width - 54
+                            width: parent.width - (card.sliderIcon !== "" ? 54 : 38)
                             height: 24
                             anchors.verticalCenter: parent.verticalCenter
 
@@ -267,7 +265,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 30
                             horizontalAlignment: Text.AlignRight
-                            text: card.mutedIcon ? "Mute" : (card.sliderVal + "%")
+                            text: card.mutedIcon ? "Mute" : (card.sliderText !== "" ? card.sliderText : (card.sliderVal + "%"))
                             color: settings.theme.fgA(0.65)
                             font.pixelSize: 11
                             renderType: Text.NativeRendering
@@ -293,6 +291,103 @@ Item {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    // === Umbriel Compositor State ===
+    property string wmPreset: "Custom"
+    property string wmLayout: "scrolling"
+    property int wmGap: 8
+    property int wmBorder: 0
+    property int wmRadius: 12
+    property bool wmShadow: true
+    property bool wmAnim: true
+    property bool wmBlur: true
+    property int wmBlurPasses: 2
+    property int wmBlurRadius: 4
+    property real wmOpacity: 1.0
+
+    readonly property string umbrielScript: (Quickshell.env("HOME") || "") + "/.config/quickshell/scripts/umbriel.sh"
+
+    function runUmbriel(args) {
+        Quickshell.execDetached([umbrielScript].concat(args))
+    }
+
+    onActiveTabChanged: rightFlick.contentY = 0
+    onRowIdxChanged: {
+        if (activeTab === 0 || activeTab === 3) return
+        var top = 0
+        if (activeTab === 4) {
+            // Row 0 is the 118px light/dark preview card; rows 1+ are 46px cards with 7px spacing
+            top = rowIdx === 0 ? 0 : 125 + (rowIdx - 1) * 53
+        } else {
+            var stride = activeTab === 5 ? 52 : 53
+            top = rowIdx * stride
+        }
+        var cardH = (activeTab === 4 && rowIdx === 0) ? 118 : 46
+        var bot = top + cardH + 12
+        var maxY = Math.max(0, rightFlick.contentHeight - rightFlick.height)
+        if (top < rightFlick.contentY) rightFlick.contentY = Math.max(0, top)
+        else if (bot > rightFlick.contentY + rightFlick.height) rightFlick.contentY = Math.min(maxY, bot - rightFlick.height)
+    }
+
+    function adjustUmbrielRow(idx, delta) {
+        if (activeTab !== 7) return
+        if (idx === 1) {
+            var v = Math.max(0, Math.min(32, wmGap + delta * 2))
+            if (v !== wmGap) { wmGap = v; runUmbriel(["set", "gap", String(v)]) }
+        } else if (idx === 2) {
+            var v = Math.max(0, Math.min(8, wmBorder + delta))
+            if (v !== wmBorder) { wmBorder = v; runUmbriel(["set", "border", String(v)]) }
+        } else if (idx === 3) {
+            var v = Math.max(0, Math.min(24, wmRadius + delta * 2))
+            if (v !== wmRadius) { wmRadius = v; runUmbriel(["set", "radius", String(v)]) }
+        } else if (idx === 4) {
+            var v = Math.round(Math.max(0.5, Math.min(1.0, wmOpacity + delta * 0.05)) * 100) / 100
+            if (v !== wmOpacity) { wmOpacity = v; runUmbriel(["set", "opacity", String(v)]) }
+        } else if (idx === 8) {
+            var v = Math.max(1, Math.min(6, wmBlurPasses + delta))
+            if (v !== wmBlurPasses) { wmBlurPasses = v; runUmbriel(["set", "blur-passes", String(v)]) }
+        } else if (idx === 9) {
+            var v = Math.max(0, Math.min(20, wmBlurRadius + delta * 2))
+            if (v !== wmBlurRadius) { wmBlurRadius = v; runUmbriel(["set", "blur-radius", String(v)]) }
+        }
+    }
+
+    function activateUmbrielRow(idx) {
+        if (activeTab !== 7) return
+        if (idx === 5) {
+            wmShadow = !wmShadow
+            runUmbriel(["set", "shadow", wmShadow ? "true" : "false"])
+        } else if (idx === 6) {
+            wmAnim = !wmAnim
+            runUmbriel(["set", "anim", wmAnim ? "true" : "false"])
+        } else if (idx === 7) {
+            wmBlur = !wmBlur
+            runUmbriel(["set", "blur", wmBlur ? "true" : "false"])
+        }
+    }
+
+    Process {
+        id: umbrielReadProc
+        command: [settings.umbrielScript, "dump"]
+        running: settings.shown && settings.activeTab === 7
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    var obj = JSON.parse(this.text)
+                    if (obj.wmLayout !== undefined) settings.wmLayout = obj.wmLayout
+                    if (obj.wmGap !== undefined) settings.wmGap = Number(obj.wmGap)
+                    if (obj.wmBorder !== undefined) settings.wmBorder = Number(obj.wmBorder)
+                    if (obj.wmRadius !== undefined) settings.wmRadius = Number(obj.wmRadius)
+                    if (obj.wmShadow !== undefined) settings.wmShadow = Boolean(obj.wmShadow)
+                    if (obj.wmAnim !== undefined) settings.wmAnim = Boolean(obj.wmAnim)
+                    if (obj.wmBlur !== undefined) settings.wmBlur = Boolean(obj.wmBlur)
+                    if (obj.wmBlurPasses !== undefined) settings.wmBlurPasses = Number(obj.wmBlurPasses)
+                    if (obj.wmBlurRadius !== undefined) settings.wmBlurRadius = Number(obj.wmBlurRadius)
+                    if (obj.wmOpacity !== undefined) settings.wmOpacity = Number(obj.wmOpacity)
+                } catch (e) {}
             }
         }
     }
@@ -411,12 +506,32 @@ Item {
                     }
                 }
 
+                // Scrollable tab content
+                Flickable {
+                    id: rightFlick
+                    width: parent.width
+                    height: Math.max(0, rightCol.height - 52)
+                    clip: true
+                    flickableDirection: Flickable.VerticalFlick
+                    interactive: true
+                    contentWidth: width
+                    contentHeight: [
+                        aboutTabCol, connectionsTabCol, soundTabCol,
+                        batteryTabCol, themeTabCol, layoutTabCol,
+                        lockTabCol, umbrielTabCol
+                    ][settings.activeTab].implicitHeight + 12
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    Item {
+                        width: rightFlick.width
+                        height: rightFlick.contentHeight
+
                 // Tab 0: About
                 Item {
                     id: aboutTabCol
                     visible: settings.activeTab === 0
                     width: parent.width
-                    height: settings.maxTabH
+                    height: Math.max(implicitHeight, rightFlick.height - 12)
                     readonly property int implicitHeight: aboutTopRow.height + 10 + aboutSpecsCard.height
 
                     // Top row: User/Host/OS/Compositor/Shell on left, Avatar on top right
@@ -483,7 +598,7 @@ Item {
                                 id: avatarImg
                                 anchors.fill: parent
                                 visible: false
-                                source: settings.avatarPath !== "" ? ("file://" + settings.avatarPath) : ""
+                                source: settings.avatarPath !== "" ? settings.theme.fileUrl(settings.avatarPath) : ""
                                 sourceSize.width: 256
                                 sourceSize.height: 256
                                 asynchronous: true
@@ -736,28 +851,32 @@ Item {
                     }
 
                     SettingCard {
-                        idx: 1; title: "Color Palette"
+                        idx: 1; title: "Preset"
+                        subtitle: settings.wmPreset
+                        hasChevron: true
+                    }
+                    SettingCard {
+                        idx: 2; title: "Color Palette"
                         subtitle: settings.paletteName
                         hasChevron: true
                     }
                     SettingCard {
-                        idx: 2; title: "Wallpaper"
+                        idx: 3; title: "Wallpaper"
                         subtitle: settings.wallpaperName !== "" ? settings.wallpaperName : "None selected"
                         hasChevron: true
                     }
                     SettingCard {
-                        idx: 3; title: "Cycle Wallpaper"
+                        idx: 4; title: "Cycle Wallpaper"
                         subtitle: settings.wallEvery > 0 ? ("Every " + settings.wallEvery + " mins") : "Off"
                         hasToggle: true; toggleOn: settings.wallEvery > 0; hasChevron: true
                     }
                     SettingCard {
-                        idx: 4; title: "Avatar"
+                        idx: 5; title: "Avatar"
                         subtitle: settings.avatarPath !== "" ? settings.avatarPath.split("/").pop().replace(/\.[^.]+$/, "") : "Default"
                         hasChevron: true
                     }
-
                     SettingCard {
-                        idx: 5; title: "App Themes"
+                        idx: 6; title: "App Themes"
                         subtitle: {
                             var count = 0
                             for (var i = 0; i < (settings.themeApps ? settings.themeApps.length : 0); i++)
@@ -768,7 +887,7 @@ Item {
                     }
                 }
 
-                // Tab 5: Island & Layout
+                // Tab 5: Kohaku
                 Column {
                     id: layoutTabCol
                     visible: settings.activeTab === 5
@@ -827,6 +946,87 @@ Item {
                             + (settings.monitor.batHealth !== "" ? ("  ·  Health " + settings.monitor.batHealth) : "")
                         hasChevron: true
                     }
+                }
+
+                // Tab 7: Umbriel
+                Column {
+                    id: umbrielTabCol
+                    visible: settings.activeTab === 7
+                    width: parent.width
+                    spacing: 7
+
+                    SettingCard { idx: 0; title: "Layout";     valueText: settings.wmLayout; hasChevron: true }
+                    SettingCard {
+                        idx: 1; title: "Inner Gap"
+                        showSlider: true; sliderVal: Math.round(settings.wmGap * 100 / 32); sliderText: settings.wmGap + " px"
+                        onSliderEdited: function(p) {
+                            var v = Math.round(p * 32 / 100)
+                            if (v !== settings.wmGap) {
+                                settings.wmGap = v
+                                settings.runUmbriel(["set", "gap", String(v)])
+                            }
+                        }
+                    }
+                    SettingCard {
+                        idx: 2; title: "Border Width"
+                        showSlider: true; sliderVal: Math.round(settings.wmBorder * 100 / 8); sliderText: settings.wmBorder + " px"
+                        onSliderEdited: function(p) {
+                            var v = Math.round(p * 8 / 100)
+                            if (v !== settings.wmBorder) {
+                                settings.wmBorder = v
+                                settings.runUmbriel(["set", "border", String(v)])
+                            }
+                        }
+                    }
+                    SettingCard {
+                        idx: 3; title: "Corner Radius"
+                        showSlider: true; sliderVal: Math.round(settings.wmRadius * 100 / 24); sliderText: settings.wmRadius + " px"
+                        onSliderEdited: function(p) {
+                            var v = Math.round(p * 24 / 100)
+                            if (v !== settings.wmRadius) {
+                                settings.wmRadius = v
+                                settings.runUmbriel(["set", "radius", String(v)])
+                            }
+                        }
+                    }
+                    SettingCard {
+                        idx: 4; title: "Window Opacity"
+                        showSlider: true; sliderVal: Math.round((settings.wmOpacity - 0.5) * 100 / 0.5); sliderText: Math.round(settings.wmOpacity * 100) + "%"
+                        onSliderEdited: function(p) {
+                            var v = Math.round((0.5 + (p / 100) * 0.5) * 100) / 100
+                            if (v !== settings.wmOpacity) {
+                                settings.wmOpacity = v
+                                settings.runUmbriel(["set", "opacity", String(v)])
+                            }
+                        }
+                    }
+                    SettingCard { idx: 5; title: "Shadows";    subtitle: settings.wmShadow ? "On" : "Off"; hasToggle: true; toggleOn: settings.wmShadow }
+                    SettingCard { idx: 6; title: "Animations"; subtitle: settings.wmAnim   ? "On" : "Off"; hasToggle: true; toggleOn: settings.wmAnim }
+                    SettingCard { idx: 7; title: "Blur";       subtitle: settings.wmBlur   ? "On" : "Off"; hasToggle: true; toggleOn: settings.wmBlur }
+                    SettingCard {
+                        idx: 8; title: "Blur Passes"
+                        showSlider: true; sliderVal: Math.round((settings.wmBlurPasses - 1) * 100 / 5); sliderText: String(settings.wmBlurPasses)
+                        onSliderEdited: function(p) {
+                            var v = 1 + Math.round(p * 5 / 100)
+                            if (v !== settings.wmBlurPasses) {
+                                settings.wmBlurPasses = v
+                                settings.runUmbriel(["set", "blur-passes", String(v)])
+                            }
+                        }
+                    }
+                    SettingCard {
+                        idx: 9; title: "Blur Radius"
+                        showSlider: true; sliderVal: Math.round(settings.wmBlurRadius * 100 / 20); sliderText: settings.wmBlurRadius + " px"
+                        onSliderEdited: function(p) {
+                            var v = Math.round(p * 20 / 100)
+                            if (v !== settings.wmBlurRadius) {
+                                settings.wmBlurRadius = v
+                                settings.runUmbriel(["set", "blur-radius", String(v)])
+                            }
+                        }
+                    }
+                }
+                }
                 }
             }
         }

@@ -81,6 +81,7 @@ Item {
                 anchors.fill: parent
                 source: wallCar.theme.fileUrl(card.modelData.path)
                 sourceSize.width: 380
+                sourceSize.height: 240
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 cache: false

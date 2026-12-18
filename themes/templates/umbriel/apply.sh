@@ -21,7 +21,7 @@ config_file="$config_dir/config.toml"
 mkdir -p "$config_dir"
 
 if [ ! -f "$config_file" ]; then
-    printf 'Warning: %s is missing; add the Kohaku theme include to your active Umbriel configuration manually:\n[include.optional]\nfiles = ["%s/kohaku.toml"]\n' "$config_file" "$config_dir" >&2
+    printf 'Warning: %s is missing; add the Kohaku theme include to your active Umbriel configuration manually:\n[include.optional]\nfiles = ["%s/kohaku-theme.toml"]\n' "$config_file" "$config_dir" >&2
     exit 1
 fi
 
@@ -30,7 +30,7 @@ trap 'rm -f "$tmp_file"' EXIT
 
 awk '
     function add_optional_files() {
-        print "files = [\"kohaku.toml\"]"
+        print "files = [\"kohaku-theme.toml\"]"
     }
 
     # Offset of the first ch at or after start that is real array syntax: not
@@ -59,7 +59,7 @@ awk '
     }
 
     # Rebuild a complete "files = [ ... ]" statement (buf may span lines),
-    # dropping any existing kohaku.toml entry and appending it last so it
+    # dropping any existing kohaku-theme.toml entry and appending it last so it
     # overrides earlier includes. Handles single-line and multi-line arrays.
     function build_optional(buf,   open, endp, head, inner, tail, test, multiline, indent) {
         open = find_syntax(buf, 1, "[")
@@ -72,9 +72,9 @@ awk '
         inner = substr(buf, open + 1, endp - open - 1)
         tail  = substr(buf, endp)
 
-        gsub(/"kohaku\.toml"[[:space:]]*,[[:space:]]*/, "", inner)
-        gsub(/,[[:space:]]*"kohaku\.toml"/, "", inner)
-        gsub(/"kohaku\.toml"/, "", inner)
+        gsub(/"kohaku-theme\.toml"[[:space:]]*,[[:space:]]*/, "", inner)
+        gsub(/,[[:space:]]*"kohaku-theme\.toml"/, "", inner)
+        gsub(/"kohaku-theme\.toml"/, "", inner)
 
         test = inner
         gsub(/[[:space:]]/, "", test)
@@ -85,23 +85,23 @@ awk '
             if (match(inner, /\n[ \t]*"/))
                 indent = substr(inner, RSTART + 1, RLENGTH - 2)
             if (test == "")
-                return head "\n" indent "\"kohaku.toml\",\n" tail
+                return head "\n" indent "\"kohaku-theme.toml\",\n" tail
             sub(/[[:space:]]+$/, "", inner)
             if (inner !~ /,$/)
                 inner = inner ","
-            return head inner "\n" indent "\"kohaku.toml\",\n" tail
+            return head inner "\n" indent "\"kohaku-theme.toml\",\n" tail
         }
 
         if (test == "")
-            return head "\"kohaku.toml\"" tail
+            return head "\"kohaku-theme.toml\"" tail
         sub(/[[:space:]]+$/, "", inner)
-        return head inner ", \"kohaku.toml\"" tail
+        return head inner ", \"kohaku-theme.toml\"" tail
     }
 
     # Remove the generated include from the mandatory section written by older
     # Kohaku versions while preserving every user-owned include.
     function build_required(buf,   open, endp, head, inner, tail) {
-        if (index(buf, "\"kohaku.toml\"") == 0)
+        if (index(buf, "\"kohaku-theme.toml\"") == 0 && index(buf, "\"kohaku.toml\"") == 0)
             return buf
 
         open = find_syntax(buf, 1, "[")
@@ -113,6 +113,9 @@ awk '
         inner = substr(buf, open + 1, endp - open - 1)
         tail  = substr(buf, endp)
 
+        gsub(/"kohaku-theme\.toml"[[:space:]]*,[[:space:]]*/, "", inner)
+        gsub(/,[[:space:]]*"kohaku-theme\.toml"/, "", inner)
+        gsub(/"kohaku-theme\.toml"/, "", inner)
         gsub(/"kohaku\.toml"[[:space:]]*,[[:space:]]*/, "", inner)
         gsub(/,[[:space:]]*"kohaku\.toml"/, "", inner)
         gsub(/"kohaku\.toml"/, "", inner)

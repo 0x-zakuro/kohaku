@@ -65,6 +65,7 @@ Item {
                 sourceSize.width: 128
                 sourceSize.height: 128
                 asynchronous: true
+                cache: false
                 fillMode: Image.PreserveAspectCrop
             }
         }

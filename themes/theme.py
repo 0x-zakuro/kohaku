@@ -8,7 +8,7 @@ from pathlib import Path
 from color_expand import expand_palette
 
 HOME = Path.home()
-ROOT = HOME / ".config/quickshell/themes"
+ROOT = Path(__file__).resolve().parent
 TEMPLATES = ROOT / "templates"
 APPS_FILE = ROOT / "apps.txt"
 COLOR = re.compile(r"\{\{\s*colors\.([a-z_0-9]+)\.default\.(hex|hex_stripped)\s*\}\}")
@@ -105,7 +105,12 @@ def cmd_toggle(app, state):
                     src = (TEMPLATES / rel_in).resolve()
                     if src.is_file():
                         outputs = resolve_outputs(entry, src)
-                        rendered = COLOR.sub(lambda m: _render_color(palette, m), src.read_text())
+                        raw_text = src.read_text()
+                        missing = {k for k, _fmt in COLOR.findall(raw_text) if k not in palette}
+                        if missing:
+                            print(f"skip {app}: palette[{mode}] lacks {sorted(missing)}", file=sys.stderr)
+                            return
+                        rendered = COLOR.sub(lambda m: _render_color(palette, m), raw_text)
                         for out in outputs:
                             out.parent.mkdir(parents=True, exist_ok=True)
                             try:

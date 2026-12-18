@@ -13,13 +13,13 @@ TARGET_DIR="$HOME/.config/quickshell"
 # Packages (official repos). Compositors are not installed here.
 PACKAGES=(
   # Core
-  quickshell python
+  quickshell python jq
   # Capture and clipboard
   grim slurp wf-recorder wl-clipboard cliphist libnotify
   # Audio
   pipewire wireplumber pipewire-pulse ffmpeg
   # System controls
-  networkmanager bluez-utils power-profiles-daemon wlsunset
+  networkmanager bluez-utils power-profiles-daemon wlsunset brightnessctl pciutils iproute2
   # Terminal and shell
   foot zsh
   # UI sounds
@@ -27,7 +27,7 @@ PACKAGES=(
   # Nerd Font glyphs
   ttf-nerd-fonts-symbols
   # Optional, uncomment if wanted:
-  # matugen brightnessctl zenity kdialog yad
+  # matugen zenity kdialog yad
 )
 
 # System services to enable
@@ -211,14 +211,6 @@ deploy_file() {
   fi
 }
 
-deploy_tree() {
-  local src_root="$1" dst_root="$2" use_sudo="$3" how="$4"
-  [ -d "$src_root" ] || return 0
-  while IFS= read -r -d '' f; do
-    deploy_file "$f" "$dst_root/${f#"$src_root"/}" "$use_sudo" "$how"
-  done < <(find "$src_root" -type f -print0)
-}
-
 # ---------------------------------------------------------------- main
 print_banner
 log "Mode: $MODE   Repo: $REPO_DIR"
@@ -243,17 +235,306 @@ if [ "$MODE" = link ]; then
 else
   while IFS= read -r -d '' f; do
     rel="${f#"$REPO_DIR"/}"
-    case "$rel" in .git/*|kohaku.sh) continue ;; esac
+    case "$rel" in .git/*|kohaku.sh|*/__pycache__/*|__pycache__/*|*.pyc|state.json|themes/current.json) continue ;; esac
     deploy_file "$f" "$TARGET_DIR/$rel" 0 copy
   done < <(find "$REPO_DIR" -type f -print0)
 fi
 
-# Keep scripts executable
-run find "$TARGET_DIR" -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} + || true
+# Deploy Umbriel config
+UMBRIEL_CFG="$HOME/.config/umbriel/config.toml"
+if [ -e "$UMBRIEL_CFG" ] || [ -L "$UMBRIEL_CFG" ]; then
+  backup "$UMBRIEL_CFG"
+fi
+run mkdir -p "$(dirname "$UMBRIEL_CFG")"
+if [ "$DRY_RUN" -eq 1 ]; then
+  printf '[dry]   write %s\n' "$UMBRIEL_CFG"
+else
+  cat >"$UMBRIEL_CFG" <<'EOF'
+# =============================================================================
+# Umbriel configuration
+# Docs: `umbriel --help`   Outputs: `umbriel outputs`   Layers: `umbriel layers`
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# General
+# -----------------------------------------------------------------------------
+[general]
+autostart = [
+    "quickshell",
+    "sh -c 'sleep 2 && qs ipc call lock lock'",
+    "~/.config/quickshell/scripts/umbriel.sh apply",
+    "activate-linux",
+]
+xwayland = false                  # Xwayland support; needs xwayland-satellite. Restart to apply
+show_cheatsheet = false           # Show the keybind cheatsheet on startup
+focus_on_activate = false         # Let apps request focus via the activation protocol
+honor_restored_maximize = false   # Restore saved maximized state on session restore
+
+
+# -----------------------------------------------------------------------------
+# Includes (missing files are skipped silently)
+# -----------------------------------------------------------------------------
+[include]
+files = []                        # Always-loaded config fragments
+
+[include.optional]
+files = ["kohaku-theme.toml", "kohaku-rules.toml"]   # Managed by Quickshell
+
+
+# -----------------------------------------------------------------------------
+# Outputs
+# -----------------------------------------------------------------------------
+[output.eDP-1]                    # Section name is the connector name (see `umbriel outputs`)
+mode = "2560x1440@144"            # "WIDTHxHEIGHT" or "WIDTHxHEIGHT@HZ"
+scale = 1.25                      # Logical size = physical size / scale
+vrr = "fullscreen"                # disabled | always | fullscreen
+hdr = "auto"                      # off | on | auto | fullscreen
+workspaces = 5                    # Fixed workspace slots on this output (omit for dynamic)
+workspace_axis = "vertical"       # horizontal | vertical: layout and switch direction
+
+
+# -----------------------------------------------------------------------------
+# Workspaces
+# -----------------------------------------------------------------------------
+[workspaces]
+back_and_forth = false            # Switching to the active workspace jumps to the previous one
+empty_above = false               # Keep one empty workspace above the highest occupied index
+
+
+# -----------------------------------------------------------------------------
+# Appearance
+# -----------------------------------------------------------------------------
+[colors.border]
+focused = "#e46767"               # Border color of the focused window
+
+
+# -----------------------------------------------------------------------------
+# Input
+# -----------------------------------------------------------------------------
+[input]
+middle_click_paste = true         # Paste primary selection on middle click
+window_drag_toggle = "none"       # none | floating | pinned: state a dragged window switches to
+
+[input.keyboard]
+layout = ""                       # XKB layout(s), e.g. "us,de". Empty = system default
+variant = ""                      # XKB variant per layout, e.g. ",nodeadkeys"
+options = ""                      # XKB options, e.g. "grp:alt_shift_toggle"
+repeat_rate = 25                  # Key repeats per second (0-1000)
+repeat_delay = 600                # Delay before a held key repeats, in ms (0-10000)
+numlock_toggle = true             # Force numlock on when a keyboard connects
+track_layout = "global"           # global | window: scope of the active layout
+
+[input.touchpad]
+tap = true                        # Tap to click
+
+[input.mouse]
+sensitivity = 0.0                 # Pointer acceleration (-1.0 to 1.0)
+scroll_wheel_step = 60            # Logical px scrolled per wheel notch (1-1000)
+
+[input.tablet]
+enabled = true                    # false disables all tablet tools and pads
+
+[input.cursor]
+theme = "Bibata-Modern-Ice"       # Xcursor theme. Empty = system default
+size = 24                         # Cursor size in logical px (1-512)
+hardware_cursor = true            # false forces a software-composited cursor
+follows_focus = true              # Warp the cursor to a window when it gains focus
+hide_when_typing = false          # Hide the cursor while typing
+hide_timeout_ms = 0               # Hide after this much idle time in ms (0 disables)
+
+[input.focus]
+follows_mouse = "always"          # Focus the window under the pointer
+
+
+# -----------------------------------------------------------------------------
+# Keybinds
+# Mod = Super. Entries are "Modifier+Key" = action, or a table with extra options.
+# -----------------------------------------------------------------------------
+[keybinds]
+
+# Island & Launcher
+"Mod"         = "spawn qs ipc call island launcher"
+"Mod+Space"   = "spawn qs ipc call island toggle"
+
+# Top row: window management
+"Mod+Q" = "window-close"
+"Mod+W" = "window-toggle-floating"
+"Mod+E" = "window-toggle-fullscreen"
+"Mod+R" = "window-cycle-primary-extent"          # Cycles layout.extent_presets
+
+# Home row: apps
+"Mod+A" = "spawn foot"
+"Mod+S" = "spawn foot -e nvim"
+"Mod+D" = "spawn helium-browser"
+"Mod+F" = "spawn luciole"
+
+# Bottom row: Umbriel & wallpaper
+"Mod+X"       = "spawn qs ipc call island umbriel"
+"Mod+C"       = { action = "spawn qs ipc call island wallRandom" }
+"Mod+Shift+C" = { action = "spawn qs ipc call island wallpaper" }
+
+# Special keys: cheatsheet, session, overview, screenshots, lock
+"Mod+Return"  = "cheatsheet-toggle"
+"Mod+Escape"  = "session-quit"
+"Mod+O"       = { action = "overview-toggle", repeat = false }
+"Mod+P"       = { action = "spawn qs ipc call island shotFull" }
+"Mod+Shift+P" = { action = "spawn qs ipc call island shotArea" }
+"Mod+L"       = "spawn qs ipc call island power"
+"Mod+Shift+L" = { action = "spawn qs ipc call island lock" }
+
+# Focus movement
+"Mod+Left"  = "window-focus-left"
+"Mod+Down"  = "window-focus-down"
+"Mod+Up"    = "window-focus-up"
+"Mod+Right" = "window-focus-right"
+
+# Moving and resizing windows and columns
+"Mod+Shift+Left"  = "column-move-left"
+"Mod+Shift+Down"  = "window-move-down"
+"Mod+Shift+Up"    = "window-move-up"
+"Mod+Shift+Right" = "column-move-right"
+"Mod+Ctrl+Left"   = "window-modify-primary-extent -0.05"
+"Mod+Ctrl+Right"  = "window-modify-primary-extent +0.05"
+"Mod+Ctrl+Up"     = "window-modify-secondary-extent +0.05"
+"Mod+Ctrl+Down"   = "window-modify-secondary-extent -0.05"
+
+# Workspaces: Mod+N switches, Mod+Shift+N moves the focused window
+"Mod+1" = "workspace-switch 1"
+"Mod+2" = "workspace-switch 2"
+"Mod+3" = "workspace-switch 3"
+"Mod+4" = "workspace-switch 4"
+"Mod+5" = "workspace-switch 5"
+"Mod+6" = "workspace-switch 6"
+"Mod+7" = "workspace-switch 7"
+"Mod+8" = "workspace-switch 8"
+"Mod+9" = "workspace-switch 9"
+"Mod+Shift+1" = "window-move-to-workspace 1"
+"Mod+Shift+2" = "window-move-to-workspace 2"
+"Mod+Shift+3" = "window-move-to-workspace 3"
+"Mod+Shift+4" = "window-move-to-workspace 4"
+"Mod+Shift+5" = "window-move-to-workspace 5"
+"Mod+Shift+6" = "window-move-to-workspace 6"
+"Mod+Shift+7" = "window-move-to-workspace 7"
+"Mod+Shift+8" = "window-move-to-workspace 8"
+"Mod+Shift+9" = "window-move-to-workspace 9"
+
+# Volume, brightness (work when locked), and wheel-based focus
+"XF86AudioRaiseVolume"  = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"
+"XF86AudioLowerVolume"  = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+"XF86AudioMute"         = "spawn wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+"XF86MonBrightnessDown" = { action = "spawn brightnessctl set 10%-", allow_when_locked = true }
+"XF86MonBrightnessUp"   = { action = "spawn brightnessctl set 10%+", allow_when_locked = true }
+"Mod+WheelDown"         = "window-focus-left"
+"Mod+WheelUp"           = "window-focus-right"
+
+
+# -----------------------------------------------------------------------------
+# Layout
+# -----------------------------------------------------------------------------
+[layout]
+extent_presets = [0.4, 0.6, 0.8, 1.0]  # Width/height fractions of the screen, cycled by window-cycle-primary-extent
+
+[layout.scrolling]                # Active while layout.mode = "scrolling"
+default_extent_fraction = 0.6     # Initial width of a new column, as a fraction of the screen (0.1-1.0)
+center_underfull_strip = true     # Center the strip when narrower than the viewport
+center_focused = "never"          # never | always | on_overflow: when to re-center the focused column
+
+
+# -----------------------------------------------------------------------------
+# Window rules
+# Rules apply top to bottom; later rules override earlier ones.
+# -----------------------------------------------------------------------------
+
+# Applies to every window
+[[window_rule]]
+blur_optimized = true             # true uses the shared cached blur pass; false uses a per-window pass
+default_floating_size_px = { width = 900, height = 600 }
+default_position = { x = 0, y = 0, anchor = "center" }
+
+# Picture-in-picture (browsers expose no PiP role, so match by title)
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture)$"
+default_floating = true
+default_maximize = false
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+# Steam notification toasts: pinned bottom-right, never steal focus
+[[window_rule]]
+match.title = "^notificationtoasts_.+_desktop"
+default_position = { x = 0, y = 0, anchor = "bottom_right" }
+default_focused = false
+default_pinned = true
+
+
+# -----------------------------------------------------------------------------
+# Animations
+# One shared bezier curve; durations in ms.
+# -----------------------------------------------------------------------------
+[animation]
+duration_ms = 380
+curve = "smooth"
+
+[animation.windows_in]            # Window open: pop-in with a soft settle
+enabled = true
+duration_ms = 300
+curve = "smooth"
+style = "popin"
+scale = 0.93
+
+[animation.windows_out]           # Window close: slide down and fade
+enabled = true
+duration_ms = 260
+curve = "smooth"
+style = "slide"
+
+[animation.windows_move]          # Tiling reflow
+enabled = true
+duration_ms = 360
+curve = "smooth"
+
+[animation.workspaces]            # Workspace switch  horizontal slide with edge rebound
+enabled = true
+duration_ms = 430
+curve = "smooth"
+
+[animation.overview]              # Workspace overview zoom
+enabled = true
+duration_ms = 380
+curve = "smooth"
+workspace_curve = "smooth"
+
+[animation.layers]                # Launcher and notification pop-in
+enabled = true
+duration_ms = 270
+curve = "smooth"
+
+[animation.border]                # Focus border transition
+enabled = true
+duration_ms = 340
+curve = "smooth"
+
+[animation.beziers]
+smooth = [0.13, 0.95, 0.22, 1.015]  # Fast launch with a slight overshoot on settle
+
+
+# -----------------------------------------------------------------------------
+# Overview
+# -----------------------------------------------------------------------------
+[overview]
+zoom = 0.70                       # Workspace scale while the overview is open (0.1-0.75)
+scroll_factor_horizontal = 1.0    # Wheel and gesture multiplier, horizontal (0.1-10.0)
+scroll_factor_vertical = 1.0      # Wheel and gesture multiplier, vertical (0.1-10.0)
+EOF
+  log "Wrote $UMBRIEL_CFG"
+fi
+
+# Keep scripts executable (skip library modules without a shebang)
+run find "$TARGET_DIR" -type f \( -name '*.sh' -o \( -name '*.py' ! -name 'color_expand.py' \) \) -exec chmod +x {} + || true
 
 setup_env
 
 [ "$BACKUP" -eq 1 ] && log "Done. Backups (if any): $BACKUP_DIR" || log "Done."
-log "Next: add 'qs' to your compositor autostart, then log out and back in."
+log "Next: log out and back in so environment.d and Umbriel autostart apply."
 [ "$MODE" = link ] && log "Do not delete or move this repo, the configs point into it."
 exit 0

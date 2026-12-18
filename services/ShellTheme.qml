@@ -117,10 +117,10 @@ QtObject {
     }
 
     function fmtTime(sec) {
-        var s = Math.max(0, Math.floor(sec))
-        var m = Math.floor(s / 60)
-        var r = s % 60
-        return m + ":" + (r < 10 ? "0" : "") + r
+        var totalSeconds = Math.max(0, Math.floor(sec))
+        var minutes = Math.floor(totalSeconds / 60)
+        var remainder = totalSeconds % 60
+        return minutes + ":" + (remainder < 10 ? "0" : "") + remainder
     }
 
     function fileUrl(path) {

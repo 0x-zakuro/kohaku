@@ -25,14 +25,15 @@ Column {
         NumberAnimation { duration: hsEdit.theme.tFade(); easing.type: Easing.OutCubic }
     }
 
-    onShownChanged: {
-        if (shown) {
-            hsName.text = hotspotSsid
-            hsPass.text = hotspotPass
-            hsMsg.text = hint
-            Qt.callLater(function() { hsName.forceActiveFocus() })
-        }
+    function initFields() {
+        hsName.text = hotspotSsid
+        hsPass.text = hotspotPass
+        hsMsg.text = hint
+        Qt.callLater(function() { hsName.forceActiveFocus() })
     }
+
+    Component.onCompleted: if (shown) initFields()
+    onShownChanged: if (shown) initFields()
 
     // === JS Helpers ===
     function save() {

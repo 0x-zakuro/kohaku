@@ -293,12 +293,6 @@ Item {
             width: shotImg.paintedWidth
             height: shotImg.paintedHeight
 
-            Image {
-                anchors.fill: parent
-                source: shotImg.source
-                cache: false
-            }
-
             Canvas {
                 id: drawCanvas
                 anchors.fill: parent

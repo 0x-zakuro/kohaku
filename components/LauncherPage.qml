@@ -99,8 +99,8 @@ Item {
 
                     IconImage {
                         implicitSize: 26
-                        visible: row.modelData.entry !== undefined
-                        source: row.modelData.entry ? Quickshell.iconPath(row.modelData.entry.icon, "application-x-executable") : ""
+                        visible: row.modelData && row.modelData.entry !== undefined
+                        source: (row.modelData && row.modelData.entry) ? Quickshell.iconPath(row.modelData.entry.icon, "application-x-executable") : ""
                     }
                     ClippingRectangle {
                         anchors.verticalCenter: parent.verticalCenter
@@ -112,8 +112,8 @@ Item {
 
                         Image {
                             anchors.fill: parent
-                            source: (row.modelData && row.modelData.isImage && launcherPage.clipThumbsReady > 0)
-                                ? ("file://" + row.modelData.thumbPath)
+                            source: (row.modelData && row.modelData.isImage && row.modelData.thumbPath && launcherPage.clipThumbsReady > 0)
+                                ? launcherPage.theme.fileUrl(row.modelData.thumbPath)
                                 : ""
                             sourceSize.width: 96
                             sourceSize.height: 96

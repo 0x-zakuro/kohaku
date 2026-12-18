@@ -3,7 +3,7 @@ set -euo pipefail
 
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/umbriel"
 config_file="$config_dir/config.toml"
-theme_file="$config_dir/kohaku.toml"
+theme_file="$config_dir/kohaku-theme.toml"
 
 if [ -f "$config_file" ]; then
     tmp_file="$(mktemp "${config_file}.tmp.XXXXXX")"
@@ -11,9 +11,9 @@ if [ -f "$config_file" ]; then
     awk '
         {
             original = $0
-            gsub(/"kohaku\.toml"[[:space:]]*,[[:space:]]*/, "")
-            gsub(/,[[:space:]]*"kohaku\.toml"/, "")
-            gsub(/"kohaku\.toml"/, "")
+            gsub(/"kohaku-theme\.toml"[[:space:]]*,[[:space:]]*/, "")
+            gsub(/,[[:space:]]*"kohaku-theme\.toml"/, "")
+            gsub(/"kohaku-theme\.toml"/, "")
             # Drop a line that held only the kohaku entry (multi-line arrays).
             if ($0 != original && $0 ~ /^[[:space:]]*$/)
                 next

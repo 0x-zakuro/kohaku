@@ -176,7 +176,7 @@ Item {
         stdout: StdioCollector { onStreamFinished: monitor.parseSample(text) }
     }
 
-    // One-shot system snapshot: extracts static OS/hardware specs, stripping pci revision/vendor noise and falling back from wlr-randr to DRM modes
+    // One-shot system snapshot: extracts OS/hardware specs, stripping PCI revision/vendor noise and reading DRM modes directly
     Process {
         id: sysInfoProc
         command: ["sh", "-c",

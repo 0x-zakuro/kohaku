@@ -20,6 +20,12 @@ Item {
         onTriggered: passwordInput.forceActiveFocus()
     }
 
+    Component.onCompleted: if (shown) {
+        passwordInput.text = ""
+        passwordInput.forceActiveFocus()
+        focusTimer.restart()
+    }
+
     onShownChanged: {
         if (shown) {
             passwordInput.text = ""

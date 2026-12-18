@@ -223,7 +223,7 @@ undo_hook = "bash '{{ config_dir }}/sway/undo.sh'"
 
 [templates.umbriel]
 input_path = "./umbriel/umbriel.toml"
-output_path = "$XDG_CONFIG_HOME/umbriel/kohaku.toml"
+output_path = "$XDG_CONFIG_HOME/umbriel/kohaku-theme.toml"
 post_hook = "bash '{{ config_dir }}/umbriel/apply.sh'"
 undo_hook = "bash '{{ config_dir }}/umbriel/undo.sh'"
 

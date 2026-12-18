@@ -25,7 +25,7 @@ def clean_query(title: str, artist: str):
     a = artist.strip()
     if " - " in t:
         parts = t.split(" - ", 1)
-        if not a or a.lower() in parts[0].lower() or len(parts[0]) < 40:
+        if not a or a.lower() in parts[0].lower():
             a, t = parts[0].strip(), parts[1].strip()
 
     t = re.sub(r"\b(?:ft\.?|feat\.?)\s+.*$", "", t, flags=re.IGNORECASE).strip()
@@ -73,8 +73,13 @@ def main():
     cache_file = cache_dir / f"{key}.json"
 
     if cache_file.exists():
-        print(cache_file.read_text(encoding="utf-8"))
-        return
+        try:
+            cached = cache_file.read_text(encoding="utf-8")
+            json.loads(cached)
+            print(cached)
+            return
+        except (OSError, json.JSONDecodeError):
+            cache_file.unlink(missing_ok=True)
 
     data = None
     try:
@@ -119,7 +124,9 @@ def main():
 
     payload = json.dumps(out)
     if out["lines"]:
-        cache_file.write_text(payload, encoding="utf-8")
+        tmp = cache_file.with_suffix(".json.tmp")
+        tmp.write_text(payload, encoding="utf-8")
+        tmp.replace(cache_file)
     print(payload)
 
 

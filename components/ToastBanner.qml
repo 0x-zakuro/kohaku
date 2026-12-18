@@ -76,6 +76,7 @@ Item {
             text: toastPanel.body
             color: toastPanel.theme.fgA(0.72)
             font.pixelSize: 11
+            maximumLineCount: 1
             elide: Text.ElideRight
         }
     }

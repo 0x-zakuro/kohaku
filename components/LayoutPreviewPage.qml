@@ -63,7 +63,8 @@ Item {
                      placement: "Placement", opacity: "Transparency",
                      length: pvPanel.theme.horiz ? "Width" : "Height",
                      thick: pvPanel.theme.horiz ? "Height" : "Width",
-                     lockType: "Lock screen" })[pvPanel.page] || ""
+                     lockType: "Lock screen", wmLayout: "Window layout",
+                     wmPreset: "Preset", anim: "Animation speed" })[pvPanel.page] || ""
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -73,7 +74,8 @@ Item {
                      type: "Shape of the shell", placement: "Screen edge",
                      opacity: "How much shows through", length: "Size along the edge",
                      thick: "Size away from the edge",
-                     lockType: "Style of the lock screen" })[pvPanel.page] || ""
+                     lockType: "Style of the lock screen", wmLayout: "How Umbriel arranges windows",
+                     wmPreset: "Combined Kohaku & Umbriel profile", anim: "Transition speed" })[pvPanel.page] || ""
         }
     }
 
@@ -175,9 +177,114 @@ Item {
                         asynchronous: true
                     }
 
+                    // Mini WM layout preview (scrolling, dwindle, master, stacking)
+                    Item {
+                        id: wmPrev
+                        visible: tile.k === "wmLayout"
+                        anchors.fill: parent
+                        anchors.margins: 3
+                        clip: true
+
+                        component MiniWin: Rectangle {
+                            property bool focused: false
+                            property bool showBar: true
+                            radius: 4
+                            color: focused ? Qt.alpha(pvPanel.theme.pal.bg, 0.92) : Qt.alpha(pvPanel.theme.pal.bg, 0.78)
+                            border.width: 1
+                            border.color: focused ? pvPanel.theme.pal.accent : pvPanel.theme.fgA(0.22)
+                            clip: true
+
+                            Rectangle {
+                                visible: parent.showBar
+                                width: parent.width; height: 7
+                                color: parent.focused ? pvPanel.theme.acA(0.18) : pvPanel.theme.fgA(0.06)
+                                Row {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.left: parent.left; anchors.leftMargin: 3
+                                    spacing: 2
+                                    Rectangle { width: 2.5; height: 2.5; radius: 1.25; color: pvPanel.theme.fgA(0.45) }
+                                    Rectangle { width: 2.5; height: 2.5; radius: 1.25; color: pvPanel.theme.fgA(0.30) }
+                                    Rectangle { width: 2.5; height: 2.5; radius: 1.25; color: pvPanel.theme.fgA(0.30) }
+                                }
+                            }
+                        }
+
+                        // scrolling: ~70% center window + half-visible window on right
+                        MiniWin {
+                            visible: tile.v === "scrolling"
+                            focused: true
+                            x: Math.round(parent.width * 0.12); y: 0
+                            width: Math.round(parent.width * 0.68); height: parent.height
+                        }
+                        MiniWin {
+                            visible: tile.v === "scrolling"
+                            x: Math.round(parent.width * 0.80) + 2; y: 0
+                            width: Math.round(parent.width * 0.45); height: parent.height
+                        }
+
+                        // dwindle: 1 on left, 1 top-right, 2 bottom-right
+                        MiniWin {
+                            visible: tile.v === "dwindle"
+                            focused: true
+                            x: 0; y: 0; width: Math.round((parent.width - 2) * 0.5); height: parent.height
+                        }
+                        MiniWin {
+                            visible: tile.v === "dwindle"
+                            x: Math.round((parent.width - 2) * 0.5) + 2; y: 0
+                            width: Math.round((parent.width - 2) * 0.5); height: Math.round((parent.height - 2) * 0.5)
+                        }
+                        MiniWin {
+                            visible: tile.v === "dwindle"
+                            x: Math.round((parent.width - 2) * 0.5) + 2; y: Math.round((parent.height - 2) * 0.5) + 2
+                            width: Math.round((parent.width - 4) * 0.25); height: Math.round((parent.height - 2) * 0.5)
+                        }
+                        MiniWin {
+                            visible: tile.v === "dwindle"
+                            x: Math.round((parent.width - 2) * 0.5) + 2 + Math.round((parent.width - 4) * 0.25) + 2; y: Math.round((parent.height - 2) * 0.5) + 2
+                            width: Math.round((parent.width - 4) * 0.25); height: Math.round((parent.height - 2) * 0.5)
+                        }
+
+                        // master: wider master on left, 2 stacked on right
+                        MiniWin {
+                            visible: tile.v === "master"
+                            focused: true
+                            x: 0; y: 0; width: Math.round((parent.width - 2) * 0.62); height: parent.height
+                        }
+                        MiniWin {
+                            visible: tile.v === "master"
+                            x: Math.round((parent.width - 2) * 0.62) + 2; y: 0
+                            width: Math.round((parent.width - 2) * 0.38); height: Math.round((parent.height - 2) * 0.5)
+                        }
+                        MiniWin {
+                            visible: tile.v === "master"
+                            x: Math.round((parent.width - 2) * 0.62) + 2; y: Math.round((parent.height - 2) * 0.5) + 2
+                            width: Math.round((parent.width - 2) * 0.38); height: Math.round((parent.height - 2) * 0.5)
+                        }
+
+                        // stacking: single tabbed window
+                        MiniWin {
+                            visible: tile.v === "stacking"
+                            focused: true
+                            showBar: false
+                            x: 0; y: 0; width: parent.width; height: parent.height
+
+                            Row {
+                                width: parent.width; height: 9
+                                Rectangle {
+                                    width: Math.round(parent.width * 0.5); height: parent.height
+                                    color: pvPanel.theme.acA(0.28)
+                                }
+                                Rectangle {
+                                    width: Math.round(parent.width * 0.5); height: parent.height
+                                    color: pvPanel.theme.fgA(0.06)
+                                }
+                            }
+                        }
+                    }
+
                     // Drop shadow under mini shell
                     Rectangle {
-                        visible: tile.k !== "lockType" && !tile.pFlat
+                        visible: tile.k !== "lockType" && tile.k !== "wmLayout" && !tile.pFlat
                         x: mini.x
                         y: mini.y + 2
                         width: mini.width
@@ -269,7 +376,7 @@ Item {
                     // Mini shell preview
                     Item {
                         id: mini
-                        visible: tile.k !== "lockType"
+                        visible: tile.k !== "lockType" && tile.k !== "wmLayout"
                         property bool flat: tile.pFlat
                         property real m: tile.pFlat ? -2 : Math.max(3, tile.pTy.gap * 0.5)
                         property real r: tile.pBar ? 0 : Math.min(tile.outerR * (tile.big ? 0.65 : 0.5), width / 2, height / 2)

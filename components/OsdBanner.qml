@@ -76,8 +76,8 @@ Item {
         }
 
         Rectangle {
-            visible: osdPanel.frac > 0 && osdPanel.kind !== "micoff"
-            width: Math.max(height, parent.width * osdPanel.frac)
+            visible: !parent.isLock && osdPanel.frac > 0 && osdPanel.kind !== "micoff"
+            width: Math.max(height, parent.width * Math.min(1, osdPanel.frac))
             height: parent.height
             radius: 3
             gradient: Gradient {

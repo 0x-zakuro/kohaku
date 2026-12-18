@@ -87,6 +87,7 @@ Variants {
             asynchronous: true
             cache: false
             sourceSize.width: wallWin.modelData.width
+            sourceSize.height: wallWin.modelData.height
             opacity: 0
             onStatusChanged: wallWin.reveal(imgA)
         }
@@ -99,6 +100,7 @@ Variants {
             asynchronous: true
             cache: false
             sourceSize.width: wallWin.modelData.width
+            sourceSize.height: wallWin.modelData.height
             opacity: 0
             onStatusChanged: wallWin.reveal(imgB)
         }

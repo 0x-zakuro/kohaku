@@ -40,13 +40,19 @@ Item {
         }
     }
 
-    onShownChanged: {
-        if (shown) Qt.callLater(notesEdit.forceActiveFocus)
-        else if (notesSaveTimer.running) {
+    function flushNotes() {
+        if (notesSaveTimer.running) {
             notesSaveTimer.stop()
             notesPanel.saveNotes(notesEdit.text)
         }
     }
+
+    onShownChanged: {
+        if (shown) Qt.callLater(notesEdit.forceActiveFocus)
+        else flushNotes()
+    }
+    Component.onCompleted: if (shown) Qt.callLater(notesEdit.forceActiveFocus)
+    Component.onDestruction: flushNotes()
 
     // === Child Timers & Items ===
     Timer {
@@ -145,7 +151,7 @@ Item {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 if (nbtn.modelData.a === "copy") {
-                                    Quickshell.execDetached(["wl-copy", notesEdit.text])
+                                    Quickshell.execDetached(["wl-copy", "--", notesEdit.text])
                                     notesPanel.notesMsg = "Copied to clipboard"
                                     notesMsgTimer.restart()
                                 } else {

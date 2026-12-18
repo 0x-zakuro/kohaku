@@ -9,6 +9,7 @@ Output per event:
 import json
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -277,6 +278,8 @@ def run_mango():
 
 
 def main():
+    # Convert SIGTERM into SystemExit so `finally:` blocks terminate child subscribers cleanly
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").lower()
     if desktop == "umbriel" or os.environ.get("UMBRIEL_SOCKET"):
         run_umbriel()
