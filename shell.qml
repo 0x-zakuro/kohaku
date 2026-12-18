@@ -320,9 +320,21 @@ Scope {
         property int sysH: settingsLoader.item ? settingsLoader.item.contentH : lastSysH
         onSysHChanged: if (settingsLoader.item) lastSysH = sysH
         property int notesW: sysW
-        property int notesH: Math.max(180, Math.min(Math.round(scrH * 0.65), Math.round(notesLoader.item ? notesLoader.item.editImplicitHeight : 0) + 104))
-        property int shotW: Math.min(Math.max(500, shotPanel.imgImplicitWidth + 32), Math.round(scrW * 0.72))
-        property int shotH: Math.min(Math.max(340, shotPanel.imgImplicitHeight + 84), Math.round(scrH * 0.72))
+        property int lastNotesH: 200
+        property int notesH: notesLoader.item ? Math.max(180, Math.min(Math.round(scrH * 0.65), Math.round(notesLoader.item.editImplicitHeight) + 104)) : lastNotesH
+        onNotesHChanged: if (notesLoader.item) lastNotesH = notesH
+        property int lastShotW: 500
+        property int lastShotH: 340
+        property int shotW: shotPanel.imgImplicitWidth > 0 ? Math.min(Math.max(500, shotPanel.imgImplicitWidth + 32), Math.round(scrW * 0.72)) : lastShotW
+        property int shotH: shotPanel.imgImplicitHeight > 0 ? Math.min(Math.max(340, shotPanel.imgImplicitHeight + 84), Math.round(scrH * 0.72)) : lastShotH
+        onShotWChanged: if (shotPanel.imgImplicitWidth > 0) lastShotW = shotW
+        onShotHChanged: if (shotPanel.imgImplicitHeight > 0) lastShotH = shotH
+        property int lastMainW: 420
+        property int lastMainH: 96
+        property int mainW: groupBar.implicitWidth > 0 ? groupBar.implicitWidth + 24 : lastMainW
+        property int mainH: groupBar.implicitHeight > 0 ? groupBar.implicitHeight + 20 : lastMainH
+        onMainWChanged: if (groupBar.implicitWidth > 0) lastMainW = mainW
+        onMainHChanged: if (groupBar.implicitHeight > 0) lastMainH = mainH
         property int pvCols: Math.max(1, Math.min(5, items.length))
         property int pvRows: Math.max(1, Math.ceil(items.length / pvCols))
         property int pvW: Math.max(300, pvCols * 150 + (pvCols - 1) * 8 + 24)
@@ -512,7 +524,7 @@ Scope {
         property int cH: theme.horiz ? tThk : (theme.isBar ? win.height : tLen)
         property int eW: (theme.isBar && theme.horiz) ? win.width : Math.max(
             isShot ? shotW : isSystem ? sysW : isNotes ? notesW : isShelf ? shelfW : isCapture ? capW : isNotif ? notifW : isPolkit ? 400 : isPower ? 380 : isPreview ? pvW : isAppThemes ? sysW : isCarousel ? 820
-            : (isLauncher ? launchW : (page === "main" ? groupBar.implicitWidth + 24 : 500)),
+            : (isLauncher ? launchW : (page === "main" ? mainW : 500)),
             cW
         )
         property int eH: (theme.isBar && !theme.horiz) ? win.height : Math.max(
@@ -520,7 +532,7 @@ Scope {
             : (isLauncher ? 117 + launchRows * rowH : (isSystem ? sysH : (isMonitor ? monH : (isMedia ? mediaH
             : (isNotif ? notifH : (isCapture ? capH : (isHotspotPage ? (hotspotEditorLoader.item ? hotspotEditorLoader.item.implicitHeight : 180) + 28
             : isNetList ? (wifiPassMode ? 120 : 62 + netRows * rowH)
-            : (page === "main" ? groupBar.implicitHeight + 20 : listH + 20 + (isApp ? 52 : ((page === "nightLight" || page === "caffeine" || page === "wallTimer" || page === "powerProfile" || idleActForPage(page) !== "") ? 44 : 0)))))))))),
+            : (page === "main" ? mainH : listH + 20 + (isApp ? 52 : ((page === "nightLight" || page === "caffeine" || page === "wallTimer" || page === "powerProfile" || idleActForPage(page) !== "") ? 44 : 0)))))))))),
             cH
         )
         property int curW: expanded ? eW : (showOsd ? Math.max(lockOsd ? 190 : 270, cW) : (showToast ? Math.max(500, cW) : (showWorkspaces ? Math.round(cW * 1.5) : (showMedia ? Math.max(370, cW) : cW))))
@@ -1622,7 +1634,7 @@ Scope {
         Process {
             id: lockKeyWatcher
             running: !lock.locked
-            command: ["sh", "-c", "on() { for f in /sys/class/leds/*::$1/brightness; do v=0; [ -r \"$f\" ] && read -r v < \"$f\"; [ \"$v\" != 0 ] && { r=1; return; }; done; r=0; }; last=; while :; do on capslock; c=$r; on numlock; n=$r; [ \"$c $n\" != \"$last\" ] && { last=\"$c $n\"; echo \"$last\"; }; sleep 0.1; done"]
+            command: ["sh", "-c", "on() { for f in /sys/class/leds/*::$1/brightness; do v=0; [ -r \"$f\" ] && read -r v < \"$f\"; [ \"$v\" != 0 ] && { r=1; return; }; done; r=0; }; last=; while :; do on capslock; c=$r; on numlock; n=$r; [ \"$c $n\" != \"$last\" ] && { last=\"$c $n\"; echo \"$last\"; }; sleep 0.2; done"]
             stdout: SplitParser { onRead: function(line) { win.updateLocks(line) } }
         }
 
@@ -2390,9 +2402,11 @@ Scope {
             Loader {
                 anchors.fill: parent
                 asynchronous: true
-                active: win.isMedia
+                active: win.isMedia || (item !== null && item.opacity > 0)
                 sourceComponent: Item {
+                    opacity: mediaInner.opacity
                     MediaPlayerPage {
+                        id: mediaInner
                         theme: root.appTheme
                         snap: win.snap
                         shown: win.isMedia
@@ -2418,9 +2432,11 @@ Scope {
                 id: notifLoader
                 anchors.fill: parent
                 asynchronous: true
-                active: win.isNotif
+                active: win.isNotif || (item !== null && item.opacity > 0)
                 sourceComponent: Item {
+                    opacity: notifInner.opacity
                     NotificationsPage {
+                        id: notifInner
                         theme: root.appTheme
                         snap: win.snap
                         shown: win.isNotif
@@ -2613,8 +2629,9 @@ Scope {
                 id: settingsLoader
                 anchors.fill: parent
                 asynchronous: true
-                active: win.isSystem
+                active: win.isSystem || (item !== null && item.opacity > 0)
                 sourceComponent: Item {
+                    opacity: settingsInner.opacity
                     property alias contentH: settingsInner.contentH
                     SettingsPage {
                         id: settingsInner
@@ -2716,9 +2733,11 @@ Scope {
             Loader {
                 anchors.fill: parent
                 asynchronous: true
-                active: win.isLauncher
+                active: win.isLauncher || (item !== null && item.opacity > 0)
                 sourceComponent: Item {
+                    opacity: launcherInner.opacity
                     LauncherPage {
+                        id: launcherInner
                         theme: root.appTheme
                         snap: win.snap
                         shown: win.isLauncher

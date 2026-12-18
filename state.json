@@ -18,12 +18,12 @@
     "lvPillW": 1,
     "notesText": "",
     "opacity": "1.0",
-    "palette": "Wallpaper OLED",
+    "palette": "Aura",
     "placement": "Top",
     "rounding": "Smooth",
     "soundsEnabled": true,
     "type": "Pill",
     "wallDir": "~/.config/quickshell/wallpaper",
     "wallEvery": 0,
-    "wallpaper": ""
+    "wallpaper": "~/.config/quickshell/wallpaper/anime-skyline_purple.png"
 }

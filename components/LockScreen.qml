@@ -190,6 +190,12 @@ Scope {
             height: parent.height
             y: -height * (1 - lock.curtainP)
 
+            Rectangle {
+                anchors.fill: parent
+                color: lock.theme.pal.bg
+                visible: curtainBg.status !== Image.Ready
+            }
+
             Image {
                 id: curtainBg
                 anchors.fill: parent
@@ -199,7 +205,7 @@ Scope {
                 cache: false
                 sourceSize.width: modelData.width > 0 ? modelData.width : 1920
                 function maybeStartPreLock() {
-                    if (lock.preLocking && !preLockAnim.running && (source === "" || status === Image.Ready || status === Image.Error))
+                    if (lock.preLocking && !preLockAnim.running && (status === Image.Null || status === Image.Ready || status === Image.Error))
                         preLockStartDelay.restart()
                 }
                 Component.onCompleted: maybeStartPreLock()
