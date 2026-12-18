@@ -119,7 +119,8 @@ Scope {
             property bool lightMode: false
             property string wallpaper: ""
             onWallpaperChanged: if (wallpaper !== "") {
-                wallPaletteProc.command = ["python3", Quickshell.env("HOME") + "/.config/quickshell/scripts/wallpaper-palette.py", wallpaper]
+                var wallAbs = wallpaper.replace(/^~(?=\/|$)/, Quickshell.env("HOME"))
+                wallPaletteProc.command = ["python3", Quickshell.env("HOME") + "/.config/quickshell/scripts/wallpaper-palette.py", wallAbs]
                 wallPaletteProc.running = true
             }
             property string avatar: ""
@@ -1189,12 +1190,12 @@ Scope {
             pushOsd("bri", "Brightness", briPct + "%", briPct / 100, false)
         }
         function playSound(path) {
-            if (store.adapter.soundsEnabled) Quickshell.execDetached(["pw-play", path])
+            if (store.adapter.soundsEnabled && !win.expanded) Quickshell.execDetached(["pw-play", path])
         }
         function setBrightness(pct) {
             lastSlide = Date.now()
             briPct = Math.max(1, Math.min(100, Math.round(pct)))
-            playSound("/usr/share/sounds/freedesktop/stereo/audio-volume-change.oga")
+            if (!expanded) playSound("/usr/share/sounds/freedesktop/stereo/audio-volume-change.oga")
             if (!brightnessProc.running) {
                 brightnessProc.command = ["sh", "-c", "if command -v brightnessctl >/dev/null 2>&1; then brightnessctl -q set \"$1%\"; else for d in /sys/class/backlight/*; do [ -r \"$d/max_brightness\" ] || continue; max=$(cat \"$d/max_brightness\"); val=$(( max * $1 / 100 )); busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto org.freedesktop.login1.Session SetBrightness ssu backlight \"$(basename \"$d\")\" \"$val\" 2>/dev/null || echo \"$val\" > \"$d/brightness\"; break; done; fi", "sh", String(briPct)]
                 brightnessProc.running = true

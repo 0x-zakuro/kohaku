@@ -60,6 +60,28 @@ def resolve_outputs(entry, src):
         return [output_path(l.strip()) for l in res.stdout.splitlines() if l.strip()]
     return []
 
+def run_hook(entry, key, mode, src_dir):
+    cmd = entry.get(key)
+    if not cmd:
+        return
+    cmd = (cmd
+           .replace("{{ mode }}", mode)
+           .replace("{{mode}}", mode)
+           .replace("{{ config_dir }}", str(src_dir)))
+    try:
+        res = subprocess.run(["sh", "-c", cmd], capture_output=True, text=True, timeout=10)
+        if res.returncode != 0:
+            err = (res.stderr or res.stdout or "").strip()
+            print(f"warn {key} failed ({res.returncode}): {err}", file=sys.stderr)
+    except Exception as e:
+        print(f"warn {key} error: {e}", file=sys.stderr)
+
+def _src_dir_for(entry, app, mode):
+    rel_in = entry.get("input_path_modes", {}).get(mode) or entry.get("input_path")
+    if rel_in:
+        return (TEMPLATES / rel_in).resolve().parent
+    return (TEMPLATES / app).resolve()
+
 def cmd_toggle(app, state):
     APPS_FILE.touch(exist_ok=True)
     apps = [l for l in APPS_FILE.read_text().splitlines() if l.strip() and l.strip() != app]
@@ -67,6 +89,42 @@ def cmd_toggle(app, state):
         apps.append(app)
     APPS_FILE.write_text("\n".join(apps) + ("\n" if apps else ""))
     print(f"{app}: {state}")
+
+    catalog = tomllib.loads((TEMPLATES / "builtin.toml").read_text()).get("templates", {})
+    entry = catalog.get(app)
+    if not entry:
+        return
+
+    cur_file = ROOT / "current.json"
+    cur = json.loads(cur_file.read_text()) if cur_file.exists() else {}
+    mode = cur.get("mode", "dark")
+    palette_name = cur.get("palette")
+    src_dir = _src_dir_for(entry, app, mode)
+
+    if state == "on":
+        if palette_name and "gtk_extension" not in entry:
+            pal_file = ROOT / "palettes" / f"{palette_name}.json"
+            if pal_file.is_file():
+                data = json.loads(pal_file.read_text())
+                palette = expand_palette(flatten_terminal(data[mode]), is_dark_mode=(mode == "dark"))
+                rel_in = entry.get("input_path_modes", {}).get(mode) or entry.get("input_path")
+                if rel_in:
+                    src = (TEMPLATES / rel_in).resolve()
+                    if src.is_file():
+                        outputs = resolve_outputs(entry, src)
+                        rendered = COLOR.sub(lambda m: _render_color(palette, m), src.read_text())
+                        for out in outputs:
+                            out.parent.mkdir(parents=True, exist_ok=True)
+                            try:
+                                tmp = out.with_name(out.name + ".tmp")
+                                tmp.write_text(rendered)
+                                tmp.replace(out)
+                            except PermissionError:
+                                out.write_text(rendered)
+                            print(f"wrote {out}")
+        run_hook(entry, "post_hook", mode, src_dir)
+    else:
+        run_hook(entry, "undo_hook", mode, src_dir)
 
 def cmd_set(name, mode):
     if mode not in ("dark", "light"):
@@ -140,6 +198,7 @@ def cmd_set(name, mode):
                 # Some targets (e.g. /etc/chromium/policies/managed/*.json) own the file, not the parent dir
                 out.write_text(rendered)
             print(f"wrote {out}")
+        run_hook(entry, "post_hook", mode, src.parent)
 
     (ROOT / "current.json").write_text(json.dumps({"palette": name, "mode": mode}) + "\n")
     sys.exit(0 if ok else 1)

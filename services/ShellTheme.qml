@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 
 QtObject {
     id: theme
@@ -124,6 +125,7 @@ QtObject {
 
     function fileUrl(path) {
         if (!path || path === "") return ""
-        return "file://" + String(path).split("/").map(encodeURIComponent).join("/")
+        var resolved = String(path).replace(/^~(?=\/|$)/, Quickshell.env("HOME"))
+        return "file://" + resolved.split("/").map(encodeURIComponent).join("/")
     }
 }

@@ -17,7 +17,7 @@ Variants {
         required property var modelData
 
         property string url: wallpaperLayer.wallpaperPath !== ""
-            ? "file://" + wallpaperLayer.wallpaperPath.split("/").map(encodeURIComponent).join("/")
+            ? "file://" + wallpaperLayer.wallpaperPath.replace(/^~(?=\/|$)/, Quickshell.env("HOME")).split("/").map(encodeURIComponent).join("/")
             : ""
         property bool useB: false
 
