@@ -45,16 +45,16 @@ find_other_config() {
 
 if [ ! -f "$config_file" ]; then
     if other_config="$(find_other_config)"; then
-        echo "Warning: not creating $config_file because it would hide $other_config; add \"$theme_path\" to [general] import in your alacritty config to apply the Kohaku theme" >&2
-        exit 0
-    fi
-    cat >"$config_file" <<EOF
+        cp "$other_config" "$config_file"
+    else
+        cat >"$config_file" <<EOF
 [general]
 import = [
     "$theme_path"
 ]
 EOF
-    exit 0
+        exit 0
+    fi
 fi
 
 tmp_file="$(mktemp "${config_file}.tmp.XXXXXX")"

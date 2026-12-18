@@ -19,12 +19,10 @@ find_system_config() {
     return 1
 }
 
-if [ ! -f "$config_file" ] && system_config="$(find_system_config)"; then
-    echo "Warning: not creating $config_file because it would hide $system_config; add 'include $theme_file' to your kitty config to apply the Kohaku theme" >&2
-    exit 0
-fi
-
 mkdir -p "$kitty_config_dir"
+if [ ! -f "$config_file" ] && system_config="$(find_system_config)"; then
+    cp "$system_config" "$config_file"
+fi
 touch "$config_file"
 
 tmp_file="$(mktemp "${config_file}.tmp.XXXXXX")"

@@ -41,14 +41,16 @@ find_system_config() {
 
 if [ ! -f "$config_file" ]; then
     if system_config="$(find_system_config)"; then
-        echo "Warning: not creating $config_file because it would hide $system_config; add '$include_line' under [main] in your foot config to apply the Kohaku theme" >&2
-        exit 0
-    fi
-    cat >"$config_file" <<EOF
+        cp "$system_config" "$config_file"
+    else
+        cat >"$config_file" <<EOF
 [main]
 $include_line
 EOF
-elif ! grep -q 'include.*kohaku' "$config_file"; then
+    fi
+fi
+
+if ! grep -q 'include.*kohaku' "$config_file"; then
     tmp_file="$(mktemp "${config_file}.tmp.XXXXXX")"
     trap 'rm -f "$tmp_file"' EXIT
 
